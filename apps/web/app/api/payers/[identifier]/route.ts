@@ -1,16 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getServerSession } from '@/src/server/auth';
-import { getApiErrorStatusCode } from '@/src/server/auth/api-response';
 import {
   payerApiService
-} from '@/src/server/integrations/api/payer/payer.service';
-import {
-  parsePayerPersistBody
-} from '@/src/server/integrations/api/payer/validation';
-import {
-  requestValidationResponse
-} from '@/src/server/validation/request-validation';
+} from '@/src/modules/payer';
+
+import { requestService } from '@/src/shared/request';
 
 type PayerRouteContext = {
   params: Promise<{ identifier: string }>;
@@ -20,27 +14,10 @@ export async function DELETE(
   _: NextRequest,
   context: PayerRouteContext
 ): Promise<NextResponse> {
-
-  const session = await getServerSession();
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
+  return requestService.execute(async (token: string) => {
     const { identifier } = await context.params;
-    const response = await payerApiService.delete(identifier, session.token);
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not delete Payer.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+    return await payerApiService.delete(token, identifier);
+  }, 'Could not delete Payer.');
 }
 
 
@@ -49,27 +26,8 @@ export async function PUT(
   context: PayerRouteContext
 ): Promise<NextResponse> {
 
-  const session = await getServerSession();
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
+  return requestService.execute(async (token: string) => {
     const { identifier } = await context.params;
-    const body = await parsePayerPersistBody(request);
-
-    const response = await payerApiService.update(identifier, body, session.token);
-
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not update Payer.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+    return await payerApiService.update(token, identifier, await requestService.readJsonObject(request));
+  }, 'Could not update Payer.');
 }

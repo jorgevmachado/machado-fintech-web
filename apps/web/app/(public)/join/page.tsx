@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 
-import { JoinPage } from '../../../src/features/auth';
+import { JoinPage } from '../../../src/modules/auth';
 
 export default function JoinRouterPage() {
   return (

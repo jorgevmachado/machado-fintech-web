@@ -1,0 +1,33 @@
+{
+  "beneficiary": {
+    "title": "Beneficiários",
+    "list": {
+      "empty": "Nenhum beneficiário encontrado.",
+      "loading": "Carregando beneficiários..."
+    },
+    "form": {
+      "name": {
+        "label": "Nome do beneficiário",
+        "placeholder": "Digite o nome do beneficiário"
+      }
+    },
+    "delete": {
+      "confirm": "Você tem certeza de que deseja excluir o beneficiário {{name}}?",
+      "success": "Beneficiário excluído com sucesso.",
+      "error": "Ocorreu um erro ao excluir o beneficiário. Por favor, tente novamente."
+    },
+    "create": {
+      "title": "Novo Beneficiário",
+      "action": "Novo Beneficiário",
+      "success": "Beneficiário criado com sucesso.",
+      "error": "Ocorreu um erro ao criar o beneficiário. Por favor, tente novamente."
+    },
+    "edit": {
+      "title": "Editar Beneficiário"
+    },
+    "errors": {
+      "no_id": "O ID do beneficiário é obrigatório.",
+      "input": "Entrada inválida. Por favor, verifique os campos e tente novamente."
+    }
+  }
+}

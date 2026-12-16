@@ -1,0 +1,33 @@
+{
+  "payer": {
+    "title": "Payers",
+    "list": {
+      "empty": "No payers found.",
+      "loading": "Loading payers..."
+    },
+    "form": {
+      "name": {
+        "label": "Payer Name",
+        "placeholder": "Enter the payer name"
+      }
+    },
+    "delete": {
+      "confirm": "Are you sure you want to delete the payer {{name}}?",
+      "success": "Payer deleted successfully.",
+      "error": "An error occurred while deleting the payer. Please try again."
+    },
+    "create": {
+      "title": "New Payer",
+      "action": "New Payer",
+      "success": "Payer created successfully.",
+      "error": "An error occurred while creating the payer. Please try again."
+    },
+    "edit": {
+      "title": "Edit Payer"
+    },
+    "errors": {
+      "no_id": "Payer ID is required.",
+      "input": "Invalid input. Please check the fields and try again."
+    }
+  }
+}

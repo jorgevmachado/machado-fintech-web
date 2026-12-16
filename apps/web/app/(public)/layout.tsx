@@ -1,7 +1,7 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
 
-import { getServerSession } from '../../src/server/auth';
+import { getServerSession } from '@/src/modules/auth/session';
 
 type PublicLayoutProps = {
   children: React.ReactNode;

@@ -3,7 +3,7 @@ import { Breadcrumb, Navigation, useBreadcrumb } from '@fintech/ui';
 import { usePathname } from 'next/navigation';
 
 import AppShell from '../AppShell';
-import { logoutAction } from '@/src/features/auth';
+import { logoutAction } from '@/src/modules/auth';
 import { useAppNavigation } from '../navigation';
 
 jest.mock('next/navigation', () => ({
@@ -12,11 +12,12 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('@fintech/ui', () => ({
   Breadcrumb: jest.fn(() => null),
+  DEFAULT_THEME: 'dark',
   Navigation: jest.fn(({ children }: { children: React.ReactNode }) => <>{children}</>),
   useBreadcrumb: jest.fn(),
 }));
 
-jest.mock('@/src/features/auth', () => ({
+jest.mock('@/src/modules/auth', () => ({
   logoutAction: jest.fn(),
 }));
 
@@ -34,6 +35,8 @@ describe('AppShell', () => {
     { href: '/institution/source', label: 'Source' },
     { href: '/institution/destination', label: 'Destination' },
     { href: '/payer', label: 'Payer' },
+    { href: '/credit-card', label: 'Credit Card' },
+    { href: '/payer/credit-card', label: 'Credit Card' },
   ];
 
   beforeEach(() => {
@@ -64,6 +67,8 @@ describe('AppShell', () => {
           { href: '/institution/source', label: 'navigation.institution.source' },
           { href: '/institution/destination', label: 'navigation.institution.destination' },
           { href: '/payer', label: 'navigation.payer' },
+          { href: '/credit-card', label: 'navigation.card' },
+          { href: '/payer/credit-card', label: 'navigation.credit card' },
         ],
       }),
       undefined,

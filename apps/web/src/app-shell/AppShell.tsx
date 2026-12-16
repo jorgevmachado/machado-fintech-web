@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 
 import { Breadcrumb, DEFAULT_THEME, Navigation, useBreadcrumb } from '@fintech/ui';
 
-import { logoutAction } from '../features/auth';
+import { logoutAction } from '../modules/auth';
 
 import NavigationProgress from './NavigationProgress';
 import { menu } from './menu';

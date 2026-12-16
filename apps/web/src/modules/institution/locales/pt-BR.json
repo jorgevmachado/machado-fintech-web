@@ -1,0 +1,33 @@
+{
+  "institution": {
+    "title": "Instituições",
+    "list": {
+      "empty": "Nenhuma instituição encontrada.",
+      "loading": "Carregando instituições..."
+    },
+    "form": {
+      "name": {
+        "label": "Nome da instituição",
+        "placeholder": "Digite o nome da instituição"
+      }
+    },
+    "delete": {
+      "confirm": "Você tem certeza de que deseja excluir a instituição {{name}}?",
+      "success": "Instituição excluída com sucesso.",
+      "error": "Ocorreu um erro ao excluir a instituição. Por favor, tente novamente."
+    },
+    "create": {
+      "title": "Nova Instituição",
+      "action": "Nova Instituição",
+      "success": "Instituição criada com sucesso.",
+      "error": "Ocorreu um erro ao criar a instituição. Por favor, tente novamente."
+    },
+    "edit": {
+      "title": "Editar Instituição"
+    },
+    "errors": {
+      "no_id": "O ID da instituição é obrigatório.",
+      "input": "Entrada inválida. Por favor, verifique os campos e tente novamente."
+    }
+  }
+}

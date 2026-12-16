@@ -1,0 +1,33 @@
+{
+  "institution": {
+    "title": "Institutions",
+    "list": {
+      "empty": "No institutions found.",
+      "loading": "Loading institutions..."
+    },
+    "form": {
+      "name": {
+        "label": "Institution Name",
+        "placeholder": "Enter the institution name"
+      }
+    },
+    "delete": {
+      "confirm": "Are you sure you want to delete the institution {{name}}?",
+      "success": "Institution deleted successfully.",
+      "error": "An error occurred while deleting the institution. Please try again."
+    },
+    "create": {
+      "title": "New Institution",
+      "action": "New Institution",
+      "success": "Institution created successfully.",
+      "error": "An error occurred while creating the institution. Please try again."
+    },
+    "edit": {
+      "title": "Edit Institution"
+    },
+    "errors": {
+      "no_id": "Institution ID is required.",
+      "input": "Invalid input. Please check the fields and try again."
+    }
+  }
+}

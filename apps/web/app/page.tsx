@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { getServerSession } from '../src/server/auth';
+import { getServerSession } from '@/src/modules/auth/session';
 
 export default async function Home() {
   const session = await getServerSession();

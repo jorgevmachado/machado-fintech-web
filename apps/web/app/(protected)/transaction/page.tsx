@@ -1,5 +1,5 @@
-import { MonthlyStatementPage } from '@/src/features/transactions/statement';
+import { StatementPage } from '@/src/modules/transactions';
 
 export default function TransactionRouterPage() {
-  return <MonthlyStatementPage />
+  return <StatementPage />
 }

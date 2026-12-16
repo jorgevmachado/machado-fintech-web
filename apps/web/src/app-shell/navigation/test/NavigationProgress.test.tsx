@@ -31,10 +31,19 @@ describe('NavigationProgress', () => {
 
   it('stores the initial URL and ignores unchanged renders', () => {
     const { rerender } = render(<NavigationProgress />);
+
+    const updatedStopAll = jest.fn();
+    const updatedStopPageRender = jest.fn();
+    jest.mocked(useLoading).mockReturnValue({
+      stopAll: updatedStopAll,
+      stopPageRender: updatedStopPageRender,
+    } as never);
     rerender(<NavigationProgress />);
 
     expect(stopAll).not.toHaveBeenCalled();
     expect(stopPageRender).not.toHaveBeenCalled();
+    expect(updatedStopAll).not.toHaveBeenCalled();
+    expect(updatedStopPageRender).not.toHaveBeenCalled();
   });
 
   it('stops active loading after pathname or query changes', () => {

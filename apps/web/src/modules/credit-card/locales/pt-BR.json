@@ -1,0 +1,84 @@
+{
+  "card": {
+    "title": "Cartões de crédito",
+    "list": {
+      "empty": "Nenhum cartão de crédito encontrado.",
+      "loading": "Carregando cartões de crédito...",
+      "error": "Ocorreu um erro ao carregar os cartões de crédito. Tente novamente."
+    },
+    "summary": "Limite: {{limit}} · Fechamento: dia {{closing_day}} · Vencimento: dia {{due_day}}",
+    "brand": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "elo": "Elo",
+      "amex": "American Express",
+      "hipercard": "Hipercard",
+      "diners": "Diners Club",
+      "other": "Outra"
+    },
+    "form": {
+      "name": {
+        "label": "Nome do cartão",
+        "placeholder": "Insira o nome do cartão"
+      },
+      "brand": {
+        "label": "Bandeira",
+        "placeholder": "Selecione uma bandeira"
+      },
+      "last_four_digits": {
+        "label": "Quatro últimos dígitos",
+        "placeholder": "Insira os quatro últimos dígitos"
+      },
+      "due_day": {
+        "label": "Dia de vencimento",
+        "placeholder": "Insira o dia de vencimento"
+      },
+      "closing_day": {
+        "label": "Dia de fechamento",
+        "placeholder": "Insira o dia de fechamento"
+      },
+      "limit": {
+        "label": "Limite de crédito",
+        "placeholder": "Insira o limite de crédito"
+      },
+      "color": {
+        "label": "Cor",
+        "placeholder": "Selecione uma cor"
+      },
+      "icon": {
+        "label": "Ícone",
+        "placeholder": "Selecione um ícone"
+      },
+      "description": {
+        "label": "Descrição",
+        "placeholder": "Insira uma descrição"
+      }
+    },
+    "create": {
+      "title": "Novo cartão de crédito",
+      "action": "Novo cartão de crédito",
+      "success": "Cartão de crédito criado com sucesso.",
+      "error": "Ocorreu um erro ao criar o cartão de crédito. Tente novamente."
+    },
+    "edit": {
+      "title": "Editar cartão de crédito",
+      "action": "Editar cartão de crédito",
+      "success": "Cartão de crédito editado com sucesso.",
+      "error": "Ocorreu um erro ao editar o cartão de crédito. Tente novamente."
+    },
+    "update": {
+      "success": "Cartão de crédito atualizado com sucesso.",
+      "error": "Ocorreu um erro ao atualizar o cartão de crédito. Tente novamente.",
+      "no_id": "Não foi possível atualizar o cartão de crédito porque o identificador está ausente."
+    },
+    "delete": {
+      "confirm": "Tem certeza de que deseja excluir o cartão de crédito {{name}}?",
+      "success": "Cartão de crédito excluído com sucesso.",
+      "error": "Ocorreu um erro ao excluir o cartão de crédito. Tente novamente."
+    },
+    "errors": {
+      "input": "Entrada inválida. Por favor, verifique os campos e tente novamente."
+    },
+    "summary_no_limit": "Sem limite informado"
+  }
+}

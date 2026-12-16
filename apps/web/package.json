@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
-    "check-types": "next typegen && tsc --noEmit"
+    "check-types": "next typegen && tsc --noEmit",
+    "test": "jest --config jest.config.ts",
+    "test:coverage": "jest --config jest.config.ts --coverage",
+    "test:coverage:modules": "jest --config jest.config.ts src/modules src/shared --coverage --collectCoverageFrom='src/modules/**/*.{ts,tsx}' --collectCoverageFrom='src/shared/{schema,services}/**/*.{ts,tsx}' --collectCoverageFrom='src/shared/temp-colors.ts' --collectCoverageFrom='!**/test/**' --collectCoverageFrom='!**/index.ts' --collectCoverageFrom='!**/types.ts' --collectCoverageFrom='!**/locales/**' --coverageThreshold='{\"global\":{\"branches\":100,\"functions\":100,\"lines\":100,\"statements\":100}}'"
   },
   "dependencies": {
     "@fintech/shared": "workspace:*",
@@ -19,18 +22,24 @@
   },
   "devDependencies": {
     "@fintech/eslint-config": "workspace:*",
+    "@fintech/jest-config": "workspace:*",
     "@fintech/tailwind-config": "workspace:*",
     "@fintech/typescript-config": "workspace:*",
-    "@fintech/jest-config": "workspace:*",
     "@tailwindcss/postcss": "^4.3.4",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
     "@types/jest": "^30.0.0",
     "@types/node": "26.4.1",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",
     "eslint": "9.39.5",
+    "identity-obj-proxy": "^3.0.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "tailwindcss": "^4.3.4",
-    "typescript": "7.0.2"
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   }
 }

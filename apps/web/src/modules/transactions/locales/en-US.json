@@ -1,0 +1,290 @@
+{
+  "transactions": {
+    "title": "Transactions",
+    "status": {
+      "pending": "Pending",
+      "settled": "Settled",
+      "canceled": "Canceled"
+    },
+    "direction": {
+      "in": "Inflow",
+      "out": "Outflow"
+    },
+    "delete": {
+      "title": "Delete transaction",
+      "success": "Transaction deleted successfully."
+    },
+    "errors": {
+      "no_id": "The transaction identifier is required.",
+      "options": "Could not load the form options.",
+      "invalid_value": "Invalid amount.",
+      "select_account": "Select an account from the list.",
+      "form": "Check the form fields."
+    },
+    "form": {
+      "edit_title": "Edit transaction",
+      "name": {
+        "label": "Name",
+        "placeholder": "E.g. Grocery store"
+      },
+      "value": {
+        "label": "Amount"
+      },
+      "direction": {
+        "label": "Direction"
+      },
+      "expected_on": {
+        "label": "Expected date"
+      },
+      "account": {
+        "label": "Account",
+        "placeholder": "Search account...",
+        "empty": "No account found"
+      },
+      "credit_card": {
+        "label": "Card",
+        "none": "No card"
+      },
+      "subcategory": {
+        "label": "Subcategory",
+        "placeholder": "Search subcategory...",
+        "empty": "No subcategory found"
+      },
+      "status": {
+        "label": "Status"
+      },
+      "settled_on": {
+        "label": "Settlement date"
+      },
+      "note": {
+        "label": "Note",
+        "placeholder": "Additional details about the transaction"
+      },
+      "submit": {
+        "create": "Create transaction",
+        "update": "Save changes"
+      },
+      "cancel": "Cancel",
+      "success": {
+        "create": "Transaction created successfully.",
+        "update": "Transaction updated successfully."
+      }
+    },
+    "series": {
+      "title": "Series",
+      "new_title": "New transaction series",
+      "edit_title": "Edit series",
+      "not_found": "Series not found.",
+      "loading": "Loading series...",
+      "origin": {
+        "title": "Series",
+        "description": "Series this transaction comes from.",
+        "name": "Series name",
+        "kind": "Type",
+        "occurrence": "Occurrence",
+        "original_date": "Original date",
+        "installment": "Installment {{index}} of {{total}}"
+      },
+      "kind": {
+        "open": "Recurring",
+        "closed": "Installment plan"
+      },
+      "frequency": {
+        "week": "Weekly",
+        "month": "Monthly",
+        "year": "Yearly"
+      },
+      "week_day": {
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday",
+        "7": "Sunday"
+      },
+      "month": {
+        "1": "January",
+        "2": "February",
+        "3": "March",
+        "4": "April",
+        "5": "May",
+        "6": "June",
+        "7": "July",
+        "8": "August",
+        "9": "September",
+        "10": "October",
+        "11": "November",
+        "12": "December"
+      },
+      "form": {
+        "name": {
+          "label": "Name",
+          "placeholder": "E.g. Rent"
+        },
+        "value": {
+          "label": "Amount"
+        },
+        "direction": {
+          "label": "Direction"
+        },
+        "account": {
+          "label": "Account",
+          "placeholder": "Search account...",
+          "empty": "No account found"
+        },
+        "credit_card": {
+          "label": "Card",
+          "none": "No card"
+        },
+        "subcategory": {
+          "label": "Subcategory",
+          "placeholder": "Search subcategory...",
+          "empty": "No subcategory found"
+        },
+        "kind": {
+          "label": "Type"
+        },
+        "start_date": {
+          "label": "Start date"
+        },
+        "frequency_unit": {
+          "label": "Frequency"
+        },
+        "frequency_interval": {
+          "label": "Interval"
+        },
+        "week_day": {
+          "label": "Week day"
+        },
+        "month": {
+          "label": "Month"
+        },
+        "day_of_month": {
+          "label": "Day of month"
+        },
+        "installments": {
+          "label": "Installments"
+        },
+        "end_date": {
+          "label": "End date"
+        },
+        "note": {
+          "label": "Note",
+          "placeholder": "Additional details about the series"
+        },
+        "interval_range": "The interval must be between 1 and {{max}}.",
+        "installments_required": "Enter the series installments."
+      },
+      "preview": {
+        "title": "Next occurrences",
+        "description": "Dates the series will generate.",
+        "empty": "Fill in the start date and frequency to see the series dates.",
+        "last": "Last occurrence on {{date}}."
+      },
+      "submit": {
+        "create": "Create series",
+        "update": "Save changes"
+      },
+      "success": {
+        "create": "Series created successfully.",
+        "update": "Series updated successfully.",
+        "delete": "Series deleted successfully."
+      },
+      "delete": {
+        "title": "Delete series",
+        "description": "The series will stop generating occurrences, and the occurrences already changed or settled will no longer appear in the statement and reports.",
+        "item_label": "Series"
+      }
+    },
+    "scheduled": {
+      "title": "Series transaction",
+      "edit_series": "Edit series",
+      "save_success": "Series transaction saved successfully.",
+      "revert": {
+        "action": "Revert to series",
+        "title": "Revert to series",
+        "description": "The changes to this occurrence will be discarded and it will follow the series again.",
+        "confirm": "Revert",
+        "item_label": "Transaction",
+        "success": "Occurrence reverted to the series."
+      },
+      "errors": {
+        "missing_series": "The series occurrence has no series or index."
+      }
+    },
+    "statement": {
+      "title": "Monthly Statement",
+      "loading": "Loading transactions...",
+      "clear_filters": "Clear filters",
+      "new_transaction": "New transaction",
+      "unclassified": "Unclassified",
+      "credit_card": "Card: {{name}}",
+      "series_of": "{{name}}",
+      "counter_one": "transaction",
+      "counter_other": "transactions",
+      "empty": {
+        "title": "No transactions in {{month}}",
+        "filters": "No transaction in the month matches the applied filters. Adjust or clear the filters to see more entries.",
+        "first": "Register the first transaction of {{month}} to start following the month."
+      },
+      "error": {
+        "load": "Could not load the statement.",
+        "settle": "Could not change the transaction status."
+      },
+      "view": {
+        "table": "Table",
+        "cards": "Cards"
+      },
+      "grouping": {
+        "date": "Date",
+        "account": "Account",
+        "category": "Category",
+        "subcategory": "Subcategory"
+      },
+      "toolbar": {
+        "previous_month": "Previous month",
+        "next_month": "Next month",
+        "search": {
+          "placeholder": "Search by name",
+          "label": "Search transactions by name"
+        },
+        "filters": "Filters",
+        "active_filter_one": "active filter",
+        "active_filter_other": "active filters",
+        "group_by": "Group",
+        "group_by_label": "Group by",
+        "view_label": "View",
+        "view_cards": "View as cards",
+        "view_table": "View as table",
+        "new_transaction": "New transaction",
+        "create_single": "Single transaction",
+        "create_series": "Installment or recurring series"
+      },
+      "filters": {
+        "title": "Statement filters",
+        "direction": "Direction",
+        "status": "Status",
+        "account": "Account",
+        "card": "Card",
+        "all": "All",
+        "all_accounts": "All accounts",
+        "all_cards": "All cards",
+        "only_card": "Card only"
+      },
+      "table": {
+        "settle": "Settle",
+        "date": "Date",
+        "name": "Name",
+        "account": "Account",
+        "classification": "Classification",
+        "value": "Amount",
+        "status": "Status"
+      },
+      "settle": {
+        "mark_pending": "Mark \"{{name}}\" as pending",
+        "mark_settled": "Mark \"{{name}}\" as settled"
+      }
+    }
+  }
+}

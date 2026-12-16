@@ -1,0 +1,65 @@
+{
+  "account": {
+    "title": "Contas",
+    "list": {
+      "empty": "Nenhuma conta encontrada.",
+      "loading": "Carregando contas..."
+    },
+    "type": {
+      "other": "Outro",
+      "checking": "Conta corrente",
+      "savings": "Conta de poupança",
+      "cash": "Dinheiro",
+      "investment": "Investimento"
+    },
+    "form": {
+      "name": {
+        "label": "Nome da conta",
+        "placeholder": "Digite o nome da conta"
+      },
+      "type": {
+        "label": "Tipo",
+        "placeholder": "Selecione um tipo"
+      },
+      "financial_institution": {
+        "label": "Instituição Financeira",
+        "placeholder": "Digite a instituição financeira"
+      },
+      "agency": {
+        "label": "Agência",
+        "placeholder": "Digite a agência"
+      },
+      "account_number": {
+        "label": "Número da conta",
+        "placeholder": "Digite o número da conta"
+      },
+      "color": {
+        "label": "Cor",
+        "placeholder": "Selecione uma cor"
+      },
+      "icon": {
+        "label": "Ícone",
+        "placeholder": "Selecione um ícone"
+      },
+      "error": "Entrada inválida. Por favor, verifique os campos e tente novamente."
+    },
+    "delete": {
+      "confirm": "Você tem certeza de que deseja excluir a conta {{name}}?",
+      "success": "Conta excluída com sucesso.",
+      "error": "Ocorreu um erro ao excluir a conta. Por favor, tente novamente."
+    },
+    "create": {
+      "title": "Nova Conta",
+      "action": "Nova Conta",
+      "success": "Conta criada com sucesso.",
+      "error": "Ocorreu um erro ao criar a conta. Por favor, tente novamente."
+    },
+    "edit": {
+      "title": "Editar Conta"
+    },
+    "errors": {
+      "no_id": "O ID da conta é obrigatório.",
+      "input": "Entrada inválida. Por favor, verifique os campos e tente novamente."
+    }
+  }
+}

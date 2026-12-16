@@ -33,7 +33,7 @@ export class DateFormat {
     return date;
   }
 
-  public dateTimeStringToDate(dateTimeString?: string): Date | undefined {
+  public dateTimeStringToDate(dateTimeString?: string | null): Date | undefined {
     if (!dateTimeString) {
       return undefined;
     }

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { clearAuthCookie } from '../../../src/server/auth';
+import { clearAuthCookie } from '@/src/modules/auth/session';
 
 export async function GET(request: Request): Promise<NextResponse> {
   await clearAuthCookie();

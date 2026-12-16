@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { Token } from '@fintech/shared';
-import { AUTH_COOKIE_NAME } from './src/server/auth/constants';
 
+const AUTH_COOKIE_NAME = 'auth-token';
 export async function proxy(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   const isApiRequest = request.nextUrl.pathname === '/api' ||

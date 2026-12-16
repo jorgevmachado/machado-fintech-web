@@ -66,7 +66,7 @@ domínio. Por isso `<n>ApiDataToJson` aparece nas rotas — ela valida e normali
 ```ts
 import { NextRequest ,NextResponse } from 'next/server';
 
-import { getServerSession } from '@/src/server/auth';
+import { getServerSession } from '@/src/modules/auth/session';
 import { getApiErrorStatusCode } from '@/src/server/auth/api-response';
 import { mapListResult, mapResult } from '@/src/shared/result.mapper';
 
@@ -161,7 +161,7 @@ Pontos críticos:
 ```ts
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getServerSession } from '@/src/server/auth';
+import { getServerSession } from '@/src/modules/auth/session';
 import { getApiErrorStatusCode } from '@/src/server/auth/api-response';
 import {
   <n>ApiService
@@ -277,9 +277,9 @@ import { NextRequest } from 'next/server';
 
 import { GET, POST } from '@/app/api/<R>/route';
 import { DELETE, PUT } from '@/app/api/<R>/[identifier]/route';
-import { getServerSession } from '@/src/server/auth';
+import { getServerSession } from '@/src/modules/auth/session';
 
-jest.mock('@/src/server/auth', () => ({
+jest.mock('@/src/modules/auth/session', () => ({
   getServerSession: jest.fn(),
 }));
 
