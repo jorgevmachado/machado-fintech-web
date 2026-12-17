@@ -1,75 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getServerSession } from '@/src/server/auth';
-import { getApiErrorStatusCode } from '@/src/server/auth/api-response';
 import {
   institutionApiService
-} from '@/src/server/integrations/api/institution/institution.service';
-import {
-  parseInstitutionPersistBody
-} from '@/src/server/integrations/api/institution/validation';
-import {
-  requestValidationResponse
-} from '@/src/server/validation/request-validation';
+} from '@/src/modules/institution';
 
-type institutionRouteContext = {
+import { requestService } from '@/src/shared/request';
+
+type InstitutionRouteContext = {
   params: Promise<{ identifier: string }>;
 };
 
 export async function DELETE(
   _: NextRequest,
-  context: institutionRouteContext
+  context: InstitutionRouteContext
 ): Promise<NextResponse> {
-
-  const session = await getServerSession();
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
+  return requestService.execute(async (token: string) => {
     const { identifier } = await context.params;
-    const response = await institutionApiService.delete(identifier, session.token);
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not delete institution.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+    return await institutionApiService.delete(token, identifier);
+  }, 'Could not delete Institution.');
 }
 
 
 export async function PUT(
   request: NextRequest,
-  context: institutionRouteContext
+  context: InstitutionRouteContext
 ): Promise<NextResponse> {
 
-  const session = await getServerSession();
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
+  return requestService.execute(async (token: string) => {
     const { identifier } = await context.params;
-    const body = await parseInstitutionPersistBody(request);
-
-    const response = await institutionApiService.update(identifier, body, session.token);
-
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not update institution.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+    return await institutionApiService.update(token, identifier, await requestService.readJsonObject(request));
+  }, 'Could not update Institution.');
 }

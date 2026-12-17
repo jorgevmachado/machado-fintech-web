@@ -1,13 +1,8 @@
-import { NextRequest ,NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-import { getServerSession } from '@/src/server/auth';
-import { getApiErrorStatusCode } from '@/src/server/auth/api-response';
+import { scheduledTransactionApiService } from '@/src/modules/transactions';
 
-import { scheduledTransactionApiService } from '@/src/server/integrations/api/transactions/scheduled-transaction/scheduled-transaction.service';
-import { parseScheduledTransactionPersistBody } from '@/src/server/integrations/api/transactions/scheduled-transaction/validation';
-import { requestValidationResponse } from '@/src/server/validation/request-validation';
-
-import { scheduledTransactionMapper } from '@/src/features/transactions/scheduled-transaction';
+import { requestService } from '@/src/shared/request';
 
 type ScheduledOccurrenceRouteContext = {
   params: Promise<{ seriesId: string; identifier: string }>;
@@ -17,94 +12,34 @@ export async function GET(
   _: NextRequest,
   context: ScheduledOccurrenceRouteContext,
 ): Promise<NextResponse> {
-  const session = await getServerSession();
-
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
+  return await requestService.execute(async (token: string) => {
     const { seriesId, identifier } = await context.params;
-    const response = scheduledTransactionMapper.mapApiResult(
-      await scheduledTransactionApiService.fetchOccurrence(seriesId, identifier, session.token),
-    );
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not load the occurrence.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+    return await scheduledTransactionApiService.fetchOccurrence(token, seriesId, identifier);
+  }, 'Could not fetch scheduled transaction.');
 }
 
 export async function PUT(
   request: NextRequest,
   context: ScheduledOccurrenceRouteContext,
 ): Promise<NextResponse> {
-  const session = await getServerSession();
-
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
+  return await requestService.execute(async (token: string) => {
     const { seriesId, identifier } = await context.params;
-    const body = await parseScheduledTransactionPersistBody(request);
-
-    const response = await scheduledTransactionApiService.updateOccurrence(
+    return await scheduledTransactionApiService.updateOccurrence(
+      token,
       seriesId,
       identifier,
-      body,
-      session.token,
+      await requestService.readJsonObject(request),
     );
-
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not update the occurrence.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+  }, 'Could not update scheduled transaction.');
 }
 
-/** Discards the stored occurrence, so it follows the series again. */
+/** Descarta a ocorrência armazenada, para ela voltar a seguir a série. */
 export async function DELETE(
   _: NextRequest,
   context: ScheduledOccurrenceRouteContext,
 ): Promise<NextResponse> {
-  const session = await getServerSession();
-
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
+  return await requestService.execute(async (token: string) => {
     const { seriesId, identifier } = await context.params;
-    const response = await scheduledTransactionApiService.deleteOccurrence(
-      seriesId,
-      identifier,
-      session.token,
-    );
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not revert the occurrence.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+    return await scheduledTransactionApiService.deleteOccurrence(token, seriesId, identifier);
+  }, 'Could not delete scheduled transaction.');
 }

@@ -1,16 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getServerSession } from '@/src/server/auth';
-import { getApiErrorStatusCode } from '@/src/server/auth/api-response';
-import {
-  categoryApiService
-} from '@/src/server/integrations/api/category/category.service';
-import {
-  parseCategoryPersistBody
-} from '@/src/server/integrations/api/category/validation';
-import {
-  requestValidationResponse
-} from '@/src/server/validation/request-validation';
+import { categoryApiService } from '@/src/modules/category';
+
+import { requestService } from '@/src/shared/request';
 
 type CategoryRouteContext = {
   params: Promise<{ identifier: string }>;
@@ -20,56 +12,19 @@ export async function DELETE(
   _: NextRequest,
   context: CategoryRouteContext
 ): Promise<NextResponse> {
-
-  const session = await getServerSession();
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
+  return await requestService.execute(async (token: string) => {
     const { identifier } = await context.params;
-    const response = await categoryApiService.delete(identifier, session.token);
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not delete Category.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+    return await categoryApiService.delete(token, identifier);
+  }, 'Could not delete category.');
 }
-
 
 export async function PUT(
   request: NextRequest,
   context: CategoryRouteContext
 ): Promise<NextResponse> {
-
-  const session = await getServerSession();
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
+  return await requestService.execute(async (token: string) => {
     const { identifier } = await context.params;
-    const body = await parseCategoryPersistBody(request, { preserveEmpty: true });
 
-    const response = await categoryApiService.update(identifier, body, session.token);
-
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not update Category.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+    return await categoryApiService.update(token, identifier, await requestService.readJsonObject(request));
+  }, 'Could not update category.');
 }

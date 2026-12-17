@@ -1,0 +1,290 @@
+{
+  "transactions": {
+    "title": "Transações",
+    "status": {
+      "pending": "Pendente",
+      "settled": "Efetivada",
+      "canceled": "Cancelada"
+    },
+    "direction": {
+      "in": "Entrada",
+      "out": "Saída"
+    },
+    "delete": {
+      "title": "Excluir transação",
+      "success": "Transação excluída com sucesso."
+    },
+    "errors": {
+      "no_id": "O identificador da transação é obrigatório.",
+      "options": "Não foi possível carregar as opções do formulário.",
+      "invalid_value": "Valor inválido.",
+      "select_account": "Selecione uma conta da lista.",
+      "form": "Verifique os campos do formulário."
+    },
+    "form": {
+      "edit_title": "Editar transação",
+      "name": {
+        "label": "Nome",
+        "placeholder": "Ex: Supermercado"
+      },
+      "value": {
+        "label": "Valor"
+      },
+      "direction": {
+        "label": "Direção"
+      },
+      "expected_on": {
+        "label": "Data prevista"
+      },
+      "account": {
+        "label": "Conta",
+        "placeholder": "Buscar conta...",
+        "empty": "Nenhuma conta encontrada"
+      },
+      "credit_card": {
+        "label": "Cartão",
+        "none": "Sem cartão"
+      },
+      "subcategory": {
+        "label": "Subcategoria",
+        "placeholder": "Buscar subcategoria...",
+        "empty": "Nenhuma subcategoria encontrada"
+      },
+      "status": {
+        "label": "Situação"
+      },
+      "settled_on": {
+        "label": "Data de efetivação"
+      },
+      "note": {
+        "label": "Observação",
+        "placeholder": "Detalhes adicionais sobre a transação"
+      },
+      "submit": {
+        "create": "Criar transação",
+        "update": "Salvar alterações"
+      },
+      "cancel": "Cancelar",
+      "success": {
+        "create": "Transação criada com sucesso.",
+        "update": "Transação atualizada com sucesso."
+      }
+    },
+    "series": {
+      "title": "Série",
+      "new_title": "Nova série de transações",
+      "edit_title": "Editar série",
+      "not_found": "Série não encontrada.",
+      "loading": "Carregando série...",
+      "origin": {
+        "title": "Série",
+        "description": "Série de origem desta transação.",
+        "name": "Nome da série",
+        "kind": "Tipo",
+        "occurrence": "Ocorrência",
+        "original_date": "Data original",
+        "installment": "Parcela {{index}} de {{total}}"
+      },
+      "kind": {
+        "open": "Recorrência",
+        "closed": "Parcelamento"
+      },
+      "frequency": {
+        "week": "Semanal",
+        "month": "Mensal",
+        "year": "Anual"
+      },
+      "week_day": {
+        "1": "Segunda-feira",
+        "2": "Terça-feira",
+        "3": "Quarta-feira",
+        "4": "Quinta-feira",
+        "5": "Sexta-feira",
+        "6": "Sábado",
+        "7": "Domingo"
+      },
+      "month": {
+        "1": "Janeiro",
+        "2": "Fevereiro",
+        "3": "Março",
+        "4": "Abril",
+        "5": "Maio",
+        "6": "Junho",
+        "7": "Julho",
+        "8": "Agosto",
+        "9": "Setembro",
+        "10": "Outubro",
+        "11": "Novembro",
+        "12": "Dezembro"
+      },
+      "form": {
+        "name": {
+          "label": "Nome",
+          "placeholder": "Ex: Aluguel"
+        },
+        "value": {
+          "label": "Valor"
+        },
+        "direction": {
+          "label": "Direção"
+        },
+        "account": {
+          "label": "Conta",
+          "placeholder": "Buscar conta...",
+          "empty": "Nenhuma conta encontrada"
+        },
+        "credit_card": {
+          "label": "Cartão",
+          "none": "Sem cartão"
+        },
+        "subcategory": {
+          "label": "Subcategoria",
+          "placeholder": "Buscar subcategoria...",
+          "empty": "Nenhuma subcategoria encontrada"
+        },
+        "kind": {
+          "label": "Tipo"
+        },
+        "start_date": {
+          "label": "Data de início"
+        },
+        "frequency_unit": {
+          "label": "Frequência"
+        },
+        "frequency_interval": {
+          "label": "Intervalo"
+        },
+        "week_day": {
+          "label": "Dia da semana"
+        },
+        "month": {
+          "label": "Mês"
+        },
+        "day_of_month": {
+          "label": "Dia do mês"
+        },
+        "installments": {
+          "label": "Parcelas"
+        },
+        "end_date": {
+          "label": "Data fim"
+        },
+        "note": {
+          "label": "Observação",
+          "placeholder": "Detalhes adicionais sobre a série"
+        },
+        "interval_range": "O intervalo deve ficar entre 1 e {{max}}.",
+        "installments_required": "Informe as parcelas da série."
+      },
+      "preview": {
+        "title": "Próximas ocorrências",
+        "description": "Datas que a série vai gerar.",
+        "empty": "Preencha a data de início e a frequência para ver as datas da série.",
+        "last": "Última ocorrência em {{date}}."
+      },
+      "submit": {
+        "create": "Criar série",
+        "update": "Salvar alterações"
+      },
+      "success": {
+        "create": "Série criada com sucesso.",
+        "update": "Série atualizada com sucesso.",
+        "delete": "Série excluída com sucesso."
+      },
+      "delete": {
+        "title": "Excluir série",
+        "description": "A série deixará de gerar ocorrências e as ocorrências dela já alteradas ou efetivadas deixarão de aparecer no extrato e nos relatórios.",
+        "item_label": "Série"
+      }
+    },
+    "scheduled": {
+      "title": "Transação da série",
+      "edit_series": "Editar série",
+      "save_success": "Transação da série salva com sucesso.",
+      "revert": {
+        "action": "Reverter para a série",
+        "title": "Reverter para a série",
+        "description": "As alterações desta ocorrência serão descartadas e ela voltará a seguir a série.",
+        "confirm": "Reverter",
+        "item_label": "Transação",
+        "success": "Ocorrência revertida para a série."
+      },
+      "errors": {
+        "missing_series": "A ocorrência da série não tem série ou índice."
+      }
+    },
+    "statement": {
+      "title": "Extrato Mensal",
+      "loading": "Carregando transações...",
+      "clear_filters": "Limpar filtros",
+      "new_transaction": "Nova transação",
+      "unclassified": "Sem classificação",
+      "credit_card": "Cartão: {{name}}",
+      "series_of": "{{name}}",
+      "counter_one": "transação",
+      "counter_other": "transações",
+      "empty": {
+        "title": "Nenhuma transação em {{month}}",
+        "filters": "Nenhuma transação do mês atende aos filtros aplicados. Ajuste ou limpe os filtros para ver mais lançamentos.",
+        "first": "Registre a primeira transação de {{month}} para começar a acompanhar o mês."
+      },
+      "error": {
+        "load": "Não foi possível carregar o extrato.",
+        "settle": "Não foi possível alterar a situação da transação."
+      },
+      "view": {
+        "table": "Tabela",
+        "cards": "Cards"
+      },
+      "grouping": {
+        "date": "Data",
+        "account": "Conta",
+        "category": "Categoria",
+        "subcategory": "Subcategoria"
+      },
+      "toolbar": {
+        "previous_month": "Mês anterior",
+        "next_month": "Próximo mês",
+        "search": {
+          "placeholder": "Buscar por nome",
+          "label": "Buscar transações por nome"
+        },
+        "filters": "Filtros",
+        "active_filter_one": "filtro ativo",
+        "active_filter_other": "filtros ativos",
+        "group_by": "Agrupar",
+        "group_by_label": "Agrupar por",
+        "view_label": "Visualização",
+        "view_cards": "Visualizar em cards",
+        "view_table": "Visualizar em tabela",
+        "new_transaction": "Nova transação",
+        "create_single": "Transação avulsa",
+        "create_series": "Série parcelada ou recorrente"
+      },
+      "filters": {
+        "title": "Filtros do extrato",
+        "direction": "Direção",
+        "status": "Situação",
+        "account": "Conta",
+        "card": "Cartão",
+        "all": "Todas",
+        "all_accounts": "Todas as contas",
+        "all_cards": "Todos os cartões",
+        "only_card": "Somente cartão"
+      },
+      "table": {
+        "settle": "Efetivar",
+        "date": "Data",
+        "name": "Nome",
+        "account": "Conta",
+        "classification": "Classificação",
+        "value": "Valor",
+        "status": "Situação"
+      },
+      "settle": {
+        "mark_pending": "Marcar \"{{name}}\" como pendente",
+        "mark_settled": "Marcar \"{{name}}\" como efetivada"
+      }
+    }
+  }
+}

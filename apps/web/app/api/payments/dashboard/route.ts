@@ -1,35 +1,16 @@
-import { NextRequest ,NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-import { getServerSession } from '@/src/server/auth';
-import { getApiErrorStatusCode } from '@/src/server/auth/api-response';
+import { paymentApiService } from '@/src/modules/receipts';
+import { requestService } from '@/src/shared/request';
 
-import { paymentApiService } from '@/src/server/integrations/api/payments/payment.service';
-
-import {
-  parsePaymentDashboardQuery ,
-  requestValidationResponse,
-} from '@/src/server/validation/request-validation';
-
+/** Agregados de um período; a rota devolve tudo de uma vez, sem paginação. */
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const session = await getServerSession();
+  return await requestService.execute(async (token: string) => {
+    const params: Record<string, string> = {};
+    request.nextUrl.searchParams.forEach((value, field) => {
+      params[field] = value;
+    });
 
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
-    const params = parsePaymentDashboardQuery(request.nextUrl.searchParams);
-    const response = await paymentApiService.fetchDashboard(params, session.token);
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not load payment dashboard.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+    return await paymentApiService.fetchDashboard(token, params);
+  }, 'Could not load payment dashboard.');
 }

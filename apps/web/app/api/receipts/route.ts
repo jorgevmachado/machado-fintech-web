@@ -1,92 +1,36 @@
-import { NextRequest ,NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-import { getServerSession } from '@/src/server/auth';
-import { getApiErrorStatusCode } from '@/src/server/auth/api-response';
-
-
-import { receiptApiService } from '@/src/server/integrations/api/receipts/receipt.service';
-
-import { parseResourceFilterQuery, requestValidationResponse } from '@/src/server/validation/request-validation';
-import { receiptMapper } from '@/src/features/receipts/receipt/mappers/receipt.mapper';
-
-import {
-  parseReceiptPersistBody
-} from '@/src/server/integrations/api/receipts/validation';
+import { receiptApiService } from '@/src/modules/receipts';
+import { requestService } from '@/src/shared/request';
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const session = await getServerSession();
-
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
-    const params = parseResourceFilterQuery(request.nextUrl.searchParams, []);
-    const response = receiptMapper.mapApiListResult(
-      await receiptApiService.fetchList(params, session.token),
-    );
-    if(response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not load list of receipts.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+  return await requestService.execute(async (token: string) => {
+    return await receiptApiService.fetchList(token, request.nextUrl.searchParams);
+  }, 'Could not fetch receipts.');
 }
 
+/**
+ * O POST desta rota é a confirmação do recibo (`/receipts/{id}/confirm`), não
+ * uma criação: o recibo nasce do upload em lote, e a confirmação é o que gera o
+ * pagamento. O `id` vem no body.
+ */
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const session = await getServerSession();
+  return await requestService.execute(async (token: string) => {
+    const body = await requestService.readJsonObject(request);
 
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' } ,{ status: 401 });
-  }
-
-  try {
-    const body = await parseReceiptPersistBody(request);
-    const response = await receiptApiService.confirm(body, session.token);
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ?
-      error.message :
-      'Could not confirm receipt.';
-    return NextResponse.json({ message } ,{ status: 500 });
-  }
+    return await receiptApiService.confirm(
+      token,
+      receiptApiService.toConfirmPersistApiData(body),
+    );
+  }, 'Could not confirm receipt.');
 }
 
+/** Edição da extração: o `id` vai no body e a API o usa como segmento da URL. */
 export async function PUT(request: NextRequest): Promise<NextResponse> {
-  const session = await getServerSession();
-
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' } ,{ status: 401 });
-  }
-
-  try {
-    const body = await parseReceiptPersistBody(request);
-    const response = await receiptApiService.persist(body, session.token);
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ?
-      error.message :
-      'Could not persist receipt.';
-    return NextResponse.json({ message } ,{ status: 500 });
-  }
+  return await requestService.execute(async (token: string) => {
+    return await receiptApiService.persist(
+      token,
+      await requestService.readJsonObject(request),
+    );
+  }, 'Could not persist receipt.');
 }

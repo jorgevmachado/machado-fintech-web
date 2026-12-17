@@ -1,0 +1,33 @@
+{
+  "payer": {
+    "title": "Pagadores",
+    "list": {
+      "empty": "Nenhum pagador encontrado.",
+      "loading": "Carregando pagadores..."
+    },
+    "form": {
+      "name": {
+        "label": "Nome do pagador",
+        "placeholder": "Digite o nome do pagador"
+      }
+    },
+    "delete": {
+      "confirm": "Você tem certeza de que deseja excluir o pagador {{name}}?",
+      "success": "Pagador excluído com sucesso.",
+      "error": "Ocorreu um erro ao excluir o pagador. Por favor, tente novamente."
+    },
+    "create": {
+      "title": "Novo Pagador",
+      "action": "Novo Pagador",
+      "success": "Pagador criado com sucesso.",
+      "error": "Ocorreu um erro ao criar o pagador. Por favor, tente novamente."
+    },
+    "edit": {
+      "title": "Editar Pagador"
+    },
+    "errors": {
+      "no_id": "O ID do pagador é obrigatório.",
+      "input": "Entrada inválida. Por favor, verifique os campos e tente novamente."
+    }
+  }
+}

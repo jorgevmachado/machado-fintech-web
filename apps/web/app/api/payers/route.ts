@@ -1,67 +1,17 @@
 import { NextRequest ,NextResponse } from 'next/server';
 
-import { getServerSession } from '@/src/server/auth';
-import { getApiErrorStatusCode } from '@/src/server/auth/api-response';
+import { payerApiService } from '@/src/modules/payer';
 
-
-import { payerApiService } from '@/src/server/integrations/api/payer/payer.service';
-
-import { parseResourceFilterQuery, requestValidationResponse } from '@/src/server/validation/request-validation';
-import { payerMapper } from '@/src/features/payer/mappers/payer.mapper';
-import {
-  parsePayerPersistBody
-} from '@/src/server/integrations/api/payer/validation';
+import { requestService } from '@/src/shared/request';
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const session = await getServerSession();
-
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
-    const params = parseResourceFilterQuery(request.nextUrl.searchParams, ['name']);
-    const response = payerMapper.mapApiListResult(
-      await payerApiService.fetchList(params, session.token),
-    );
-    if(response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ? error.message : 'Could not load list of payers.';
-    return NextResponse.json({ message }, { status: 500 });
-  }
+  return await requestService.execute(async (token: string) => {
+    return await payerApiService.fetchList(token, request.nextUrl.searchParams)
+  }, 'Could not fetch payers.');
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const session = await getServerSession();
-
-  if (!session.isAuthenticated || !session.token) {
-    return NextResponse.json({ message: 'Unauthorized' } ,{ status: 401 });
-  }
-
-  try {
-    const body = await parsePayerPersistBody(request);
-    const response = payerMapper.mapApiResult(
-      await payerApiService.create(body, session.token),
-    );
-    if (response.isFailure) {
-      return NextResponse.json({ message: response.error }, { status: getApiErrorStatusCode(response) });
-    }
-    return NextResponse.json(response.instance);
-  } catch (error) {
-    const validationResponse = requestValidationResponse(error);
-    if (validationResponse) {
-      return validationResponse;
-    }
-    const message = error instanceof Error && error.message ?
-      error.message :
-      'Could not create payer.';
-    return NextResponse.json({ message } ,{ status: 500 });
-  }
+  return await requestService.execute(async (token: string) => {
+    return await payerApiService.create(token, await requestService.readJsonObject(request))
+  }, 'Could not create payer.');
 }

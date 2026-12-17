@@ -1,5 +1,5 @@
-import { PaymentPage } from '@/src/features/receipts/payment';
+import { PaymentPage } from '@/src/modules/receipts';
 
 export default function PaymentRouterPage() {
-  return <PaymentPage />
+  return <PaymentPage />;
 }

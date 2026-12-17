@@ -1,0 +1,33 @@
+{
+  "beneficiary": {
+    "title": "Beneficiaries",
+    "list": {
+      "empty": "No beneficiaries found.",
+      "loading": "Loading beneficiaries..."
+    },
+    "form": {
+      "name": {
+        "label": "Beneficiary Name",
+        "placeholder": "Enter the beneficiary name"
+      }
+    },
+    "delete": {
+      "confirm": "Are you sure you want to delete the beneficiary {{name}}?",
+      "success": "Beneficiary deleted successfully.",
+      "error": "An error occurred while deleting the beneficiary. Please try again."
+    },
+    "create": {
+      "title": "New Beneficiary",
+      "action": "New Beneficiary",
+      "success": "Beneficiary created successfully.",
+      "error": "An error occurred while creating the beneficiary. Please try again."
+    },
+    "edit": {
+      "title": "Edit Beneficiary"
+    },
+    "errors": {
+      "no_id": "Beneficiary ID is required.",
+      "input": "Invalid input. Please check the fields and try again."
+    }
+  }
+}

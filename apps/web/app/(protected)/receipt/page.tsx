@@ -1,5 +1,5 @@
-import { ReceiptPage } from '@/src/features/receipts/receipt';
+import { ReceiptPage } from '@/src/modules/receipts';
 
 export default function ReceiptRouterPage() {
-  return <ReceiptPage />
+  return <ReceiptPage />;
 }

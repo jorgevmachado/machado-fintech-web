@@ -1,0 +1,1 @@
+export { BaseBffService } from './service';

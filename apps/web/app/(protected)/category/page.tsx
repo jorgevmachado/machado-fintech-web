@@ -1,4 +1,4 @@
-import { CategoryPage } from '@/src/features/category';
+import { CategoryPage } from '@/src/modules/category';
 
 export default function CategoryRouterPage() {
   return <CategoryPage />

@@ -1,0 +1,64 @@
+{
+  "account": {
+    "title": "Cuentas",
+    "list": {
+      "empty": "No accounts found.",
+      "loading": "Cargando cuentas..."
+    },
+    "type": {
+      "other": "Otro",
+      "checking": "Cuenta corriente",
+      "savings": "Cuenta de ahorro",
+      "cash": "Efectivo",
+      "investment": "Inversión"
+    },
+    "form": {
+      "name": {
+        "label": "Nombre de la cuenta",
+        "placeholder": "Introduce el nombre de la cuenta"
+      },
+      "type": {
+        "label": "Tipo",
+        "placeholder": "Selecciona un tipo"
+      },
+      "financial_institution": {
+        "label": "Institución Financiera",
+        "placeholder": "Introduce la institución financiera"
+      },
+      "agency": {
+        "label": "Agencia",
+        "placeholder": "Introduce la agencia"
+      },
+      "account_number": {
+        "label": "Número de cuenta",
+        "placeholder": "Introduce el número de cuenta"
+      },
+      "color": {
+        "label": "Color",
+        "placeholder": "Selecciona un color"
+      },
+      "icon": {
+        "label": "Icono",
+        "placeholder": "Selecciona un icono"
+      }
+    },
+    "delete": {
+      "confirm": "¿Estás seguro de que deseas eliminar la cuenta {{name}}?",
+      "success": "Cuenta eliminada con éxito.",
+      "error": "Ocurrió un error al eliminar la cuenta. Por favor, inténtalo de nuevo."
+    },
+    "create": {
+      "title": "Nueva Cuenta",
+      "action": "Nueva Cuenta",
+      "success": "Cuenta creada con éxito.",
+      "error": "Ocurrió un error al crear la cuenta. Por favor, inténtalo de nuevo."
+    },
+    "edit": {
+      "title": "Editar Cuenta"
+    },
+    "errors": {
+      "no_id": "Se requiere el ID de la cuenta.",
+      "input": "Entrada no válida. Por favor, verifica los campos e inténtalo de nuevo."
+    }
+  }
+}

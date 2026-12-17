@@ -1,4 +1,4 @@
-import { PayerPage } from '@/src/features/payer';
+import { PayerPage } from '@/src/modules/payer';
 
 export default function PayerRouterPage() {
   return <PayerPage />

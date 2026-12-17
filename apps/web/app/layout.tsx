@@ -8,15 +8,29 @@ import ptBR from '../src/locales/pt-BR.json';
 
 import "./globals.css";
 
-import { LoadingProvider ,UIProvider ,UserProvider } from '@fintech/ui';
+import {
+  LoadingProvider ,
+  TLocalesFiles ,
+  UIProvider ,
+  UserProvider,
+} from '@fintech/ui';
 // Subpath puro (sem `'use client'`): importar estes consts do barrel
 // `@fintech/ui` os transformaria em referências de cliente e a interpolação
 // abaixo sairia como `undefined` no HTML servido.
 import { DEFAULT_THEME ,THEME_STORAGE_KEY } from '@fintech/ui/theme';
 import AppShell from '../src/app-shell/AppShell';
-import { SessionExpirationHandler } from '../src/features/auth';
-import { getServerSession, getAuthenticatedUserBootstrap } from '../src/server/auth';
+import { authLocales ,SessionExpirationHandler } from '../src/modules/auth';
+import { getServerSession, getAuthenticatedUserBootstrap } from '@/src/modules/auth/session';
 import { redirect } from 'next/navigation';
+
+import { accountLocales } from '@/src/modules/account';
+import { payerLocales } from '@/src/modules/payer';
+import { beneficiaryLocales } from '@/src/modules/beneficiary';
+import { institutionLocales } from '@/src/modules/institution';
+import { creditCardLocales } from '@/src/modules/credit-card';
+import { transactionsLocales } from '@/src/modules/transactions';
+import { categoryLocales } from '@/src/modules/category';
+import { receiptsLocales } from '@/src/modules/receipts';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -50,6 +64,20 @@ export default async function RootLayout({
   }
 
   const isAuthenticated = session.isAuthenticated && Boolean(initialUser);
+
+  const locales: Array<TLocalesFiles> = [
+    { "en-US": enUS, "es-UE": esUE, "pt-BR": ptBR },
+    authLocales,
+    accountLocales,
+    payerLocales,
+    beneficiaryLocales,
+    institutionLocales,
+    creditCardLocales,
+    transactionsLocales,
+    categoryLocales,
+    receiptsLocales
+  ];
+
 
   return (
     // `suppressHydrationWarning`: o script abaixo escreve `data-theme` no
@@ -86,7 +114,7 @@ export default async function RootLayout({
       />
     </head>
     <body className="min-h-full flex flex-col">
-    <UIProvider locales={{ "en-US": enUS, "es-UE": esUE, "pt-BR": ptBR }}>
+    <UIProvider locales={locales}>
       <LoadingProvider service={{ variant: 'circle', size: 'lg' }} pageRender={{ variant: 'bar', size: 'md', tone: 'warning', progress: true }}>
         <UserProvider user={initialUser}>
           <AppShell isAuthenticated={isAuthenticated}>

@@ -4,7 +4,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["API_BASE_URL", "NODE_ENV"],
+      "env": ["API_BASE_URL", "NODE_ENV", "AUTH_COOKIE_NAME", "AUTH_TOKEN_MAX_AGE_IN_SECONDS"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**"]
     },
@@ -16,7 +16,7 @@
     },
     "dev": {
       "cache": false,
-      "env": ["API_BASE_URL", "NODE_ENV"],
+      "env": ["API_BASE_URL", "NODE_ENV", "AUTH_COOKIE_NAME", "AUTH_TOKEN_MAX_AGE_IN_SECONDS"],
       "persistent": true
     },
     "test": {

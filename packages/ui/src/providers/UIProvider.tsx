@@ -11,7 +11,7 @@ import {
 import { UIContextProvider } from './ui-context';
 
 type UiProviderProps = {
-  locales?: TLocalesFiles;
+  locales?: Array<TLocalesFiles>;
   children: React.ReactNode;
 }
 
@@ -24,8 +24,8 @@ export default function UIProvider({
     const listLocales: Array<TLocalesFiles> = [];
     listLocales.push(filterLocales);
     listLocales.push(formLocales);
-    if (locales) {
-      listLocales.push(locales);
+    if (locales && locales.length > 0) {
+      listLocales.push(...locales);
     }
     return mergeLocaleFiles(listLocales);
   }, [locales]);
