@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { AccountForm, AccountList } from '../components';
 import { AccountPage } from '../pages';
 import useAccounts from '../hooks/use-accounts';
+import useAccountInstitutionOptions from '../hooks/use-account-institution-options';
 import { Account } from '../schemas';
 import { AccountTypesMap } from '../enum';
 
@@ -22,12 +23,37 @@ jest.mock('@fintech/ui', () => {
 });
 
 jest.mock('../hooks/use-accounts', () => ({ __esModule: true, default: jest.fn() }));
+jest.mock('../hooks/use-account-institution-options', () => ({
+  __esModule: true,
+  default: jest.fn(),
+  // Mantém o predicado real: é ele que o form injeta em `filterOptions`.
+  filterAccountInstitutionOptions: jest.requireActual(
+    '../hooks/use-account-institution-options',
+  ).filterAccountInstitutionOptions,
+}));
+
+const institutionOptions = [
+  { key: 'Nubank', value: 'Nubank', label: 'Nubank' },
+  { key: 'Itaú Unibanco', value: 'Itaú Unibanco', label: 'Itaú Unibanco' },
+];
 
 type FormProps = {
   onSuccess?: (data: Record<string, string>) => void;
   onError?: (validation: { errorMessage?: string }) => void;
   initialValues?: Record<string, string>;
-  fields?: Array<{ name?: string; type: string; options?: Array<{ value: string; label: string }> }>;
+  actions?: { submit?: { disabled?: boolean } };
+  fields?: Array<{
+    name?: string;
+    type: string;
+    placeholder?: string;
+    options?: Array<{ value: string; label: string }>;
+    presentation?: {
+      noResultsText?: string;
+      isLoading?: boolean;
+      loadingPlaceholder?: string;
+      filterOptions?: (option: { key?: string; label?: string; value: string; description?: string }, query: string) => boolean;
+    };
+  }>;
 };
 
 const createdAt = new Date('2026-01-01T00:00:00.000Z');
@@ -60,7 +86,13 @@ const hook = {
 };
 
 describe('AccountForm', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(useAccountInstitutionOptions).mockReturnValue({
+      options: institutionOptions,
+      isLoading: false,
+    });
+  });
 
   it('prefills every field when editing', () => {
     const item = Account.tryCreate({
@@ -86,8 +118,8 @@ describe('AccountForm', () => {
       color: '#000',
       agency: '0001',
       description: 'Reserva',
-      account_number: '123',
-      financial_institution: 'Banco X',
+      accountNumber: '123',
+      financialInstitution: 'Banco X',
     });
   });
 
@@ -101,8 +133,8 @@ describe('AccountForm', () => {
       color: '',
       agency: '',
       description: '',
-      account_number: '',
-      financial_institution: '',
+      accountNumber: '',
+      financialInstitution: '',
     });
   });
 
@@ -145,7 +177,7 @@ describe('AccountForm', () => {
       type: AccountTypesMap.CASH,
       agency: '0001',
       accountNumber: '1',
-      financialInstitution: 'Banco',
+      financialInstitution: 'Nubank',
       color: '#fff',
       icon: 'wallet',
       description: 'Desc',
@@ -161,7 +193,189 @@ describe('AccountForm', () => {
       isActive: true,
       description: 'Desc',
       accountNumber: '1',
-      financialInstitution: 'Banco',
+      financialInstitution: 'Nubank',
+    });
+  });
+
+  it('offers the institution list as an autocomplete field', () => {
+    render(<AccountForm onSubmit={jest.fn()} onCancel={jest.fn()} />);
+
+    const field = lastFormProps().fields?.find(
+      (candidate) => candidate.name === 'financialInstitution',
+    );
+
+    expect(field?.type).toBe('autocomplete');
+    expect(field?.options).toEqual(institutionOptions);
+    expect(field?.presentation?.noResultsText).toBe(
+      'account.form.financial_institution.empty',
+    );
+    // Sem `filterOptions`, o default do componente compara texto cru e
+    // "itau" não encontraria "Itaú Unibanco".
+    expect(field?.presentation?.filterOptions?.(
+      { key: 'Itaú Unibanco', value: 'Itaú Unibanco', label: 'Itaú Unibanco' },
+      'itau',
+    )).toBe(true);
+  });
+
+  it('exposes the loading state to assistive tech and a readable placeholder', () => {
+    jest.mocked(useAccountInstitutionOptions).mockReturnValue({
+      options: [],
+      isLoading: true,
+    });
+
+    render(<AccountForm onSubmit={jest.fn()} onCancel={jest.fn()} />);
+
+    const field = lastFormProps().fields?.find(
+      (candidate) => candidate.name === 'financialInstitution',
+    );
+
+    // `isLoading` vira `aria-busy` no Input; sem `loadingPlaceholder` o
+    // componente anunciaria o default em inglês `Loading financialInstitution...`.
+    expect(field?.presentation?.isLoading).toBe(true);
+    expect(field?.presentation?.loadingPlaceholder).toBe(
+      'account.form.financial_institution.loading',
+    );
+  });
+
+  it('shows the loading placeholder while the institutions are being fetched', () => {
+    jest.mocked(useAccountInstitutionOptions).mockReturnValue({
+      options: [],
+      isLoading: true,
+    });
+
+    render(<AccountForm onSubmit={jest.fn()} onCancel={jest.fn()} />);
+
+    const field = lastFormProps().fields?.find(
+      (candidate) => candidate.name === 'financialInstitution',
+    );
+
+    expect(field?.placeholder).toBe('account.form.financial_institution.loading');
+  });
+
+  it('does not claim there are no institutions while the list is still loading', () => {
+    jest.mocked(useAccountInstitutionOptions).mockReturnValue({
+      options: [],
+      isLoading: true,
+    });
+
+    render(<AccountForm onSubmit={jest.fn()} onCancel={jest.fn()} />);
+
+    const field = lastFormProps().fields?.find(
+      (candidate) => candidate.name === 'financialInstitution',
+    );
+
+    // Com a lista vazia e carregando, "nenhuma encontrada" seria mentira.
+    expect(field?.presentation?.noResultsText).toBe(
+      'account.form.financial_institution.loading',
+    );
+  });
+
+  it('disables the submit while the institutions are loading', () => {
+    jest.mocked(useAccountInstitutionOptions).mockReturnValue({
+      options: [],
+      isLoading: true,
+    });
+
+    render(<AccountForm onSubmit={jest.fn()} onCancel={jest.fn()} />);
+
+    const actions = lastFormProps().actions;
+
+    // Sem a lista não há como validar o campo; salvar aqui bloquearia um
+    // valor válido com uma mensagem enganosa.
+    expect(actions?.submit?.disabled).toBe(true);
+  });
+
+  it('keeps the submit enabled once the institutions are loaded', () => {
+    render(<AccountForm onSubmit={jest.fn()} onCancel={jest.fn()} />);
+
+    expect(lastFormProps().actions?.submit?.disabled).toBe(false);
+  });
+
+  it('blocks the submit when the institution is not in the list', () => {
+    const onSubmit = jest.fn();
+    render(<AccountForm onSubmit={onSubmit} onCancel={jest.fn()} />);
+
+    lastFormProps().onSuccess?.({
+      name: 'Nova',
+      type: AccountTypesMap.CASH,
+      financialInstitution: 'Banco Inexistente',
+    });
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(showAlert).toHaveBeenCalledWith({
+      variant: 'error',
+      message: 'account.form.financial_institution.invalid',
+      position: 'top-right',
+    });
+  });
+
+  it('sends an empty string when the optional field is blank so the API can clear it', () => {
+    const onSubmit = jest.fn();
+    render(<AccountForm onSubmit={onSubmit} onCancel={jest.fn()} />);
+
+    lastFormProps().onSuccess?.({
+      name: 'Nova',
+      type: AccountTypesMap.CASH,
+      financialInstitution: '   ',
+    });
+
+    // `undefined` faria o PUT omitir a chave e o backend preservaria a
+    // instituição antiga; `''` é o que o serviço converte em `null` para apagar.
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ financialInstitution: '' }),
+    );
+  });
+
+  it('lets an edit through when the stored institution is no longer in the list', () => {
+    const onSubmit = jest.fn();
+    const item = Account.tryCreate({
+      id: 'account-1',
+      name: 'Conta',
+      type: AccountTypesMap.CHECKING,
+      isActive: true,
+      financialInstitution: 'Banco Removido',
+      createdAt,
+    });
+    render(<AccountForm item={item} onSubmit={onSubmit} onCancel={jest.fn()} />);
+
+    // O usuário só renomeou a conta; a instituição é a mesma que já estava
+    // gravada. Bloquear aqui impediria qualquer edição dessa conta.
+    lastFormProps().onSuccess?.({
+      name: 'Conta renomeada',
+      type: AccountTypesMap.CHECKING,
+      financialInstitution: 'Banco Removido',
+    });
+
+    expect(showAlert).not.toHaveBeenCalled();
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
+      name: 'Conta renomeada',
+      financialInstitution: 'Banco Removido',
+    }));
+  });
+
+  it('still blocks an edit that swaps in an unknown institution', () => {
+    const onSubmit = jest.fn();
+    const item = Account.tryCreate({
+      id: 'account-1',
+      name: 'Conta',
+      type: AccountTypesMap.CHECKING,
+      isActive: true,
+      financialInstitution: 'Banco Removido',
+      createdAt,
+    });
+    render(<AccountForm item={item} onSubmit={onSubmit} onCancel={jest.fn()} />);
+
+    lastFormProps().onSuccess?.({
+      name: 'Conta',
+      type: AccountTypesMap.CHECKING,
+      financialInstitution: 'Outro Banco Fantasma',
+    });
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(showAlert).toHaveBeenCalledWith({
+      variant: 'error',
+      message: 'account.form.financial_institution.invalid',
+      position: 'top-right',
     });
   });
 

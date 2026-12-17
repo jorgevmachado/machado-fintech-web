@@ -492,7 +492,7 @@ describe('<Autocomplete />', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('clears the input when clear button is clicked', () => {
+  it('clears the input and notifies the owner so the stored value is emptied too', () => {
     const onValueChange = jest.fn();
 
     render(
@@ -510,7 +510,10 @@ describe('<Autocomplete />', () => {
       }),
     );
 
-    expect(onValueChange).not.toHaveBeenCalled();
+    // Só limpar o input deixaria o valor antigo no estado de quem controla o
+    // campo — um submit depois salvaria de novo o que o usuário apagou.
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith('', 'type', expect.anything());
 
     expect(
       screen.getByRole('combobox'),

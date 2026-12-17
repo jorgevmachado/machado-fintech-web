@@ -52,6 +52,12 @@ export class AccountApiService extends BaseApiService<AccountApiData, Account, A
     }
   }
 
+  /**
+   * O corpo chega do `AccountBffService.toPersist`, que já traduziu o domínio
+   * camelCase para o snake_case da API — por isso os campos são lidos aqui em
+   * snake_case. Ler camelCase fazia `accountNumber`, `financialInstitution` e
+   * `isActive` caírem em `undefined` e serem descartados em silêncio.
+   */
   protected toPersistApiData(body: Record<string, unknown>, options: { preserveEmpty?: boolean } = {}): AccountPersistApiData {
     const icon = this.optionalString(body, 'icon', options);
     const typeValue = this.requiredString(body, 'type');
@@ -62,10 +68,17 @@ export class AccountApiService extends BaseApiService<AccountApiData, Account, A
     const name = this.requiredString(body, 'name');
     const color = this.optionalString(body, 'color', options);
     const agency = this.optionalString(body, 'agency', options);
-    const is_active = body['isActive'] === undefined ? true : Boolean(body['isActive']);
+    const is_active = body['is_active'] === undefined ? true : Boolean(body['is_active']);
     const description = this.optionalString(body, 'description', options);
-    const account_number = this.optionalString(body, 'accountNumber', options);
-    const financial_institution = this.optionalString(body, 'financialInstitution', options);
+    const account_number = this.optionalString(body, 'account_number', options);
+    /**
+     * `null` (ou `''`, que o `mapEmptyStringsToNull` do `BaseApiService` já
+     * converte) precisa atravessar até a API: no PUT o backend usa
+     * `partial=True` e ignora chaves omitidas, então só o `null` explícito
+     * apaga a instituição. Descartá-lo deixava o valor antigo gravado para
+     * sempre, mesmo com o campo limpo na tela.
+     */
+    const financial_institution = this.nullableString(body, 'financial_institution');
 
     return  {
       ...(icon === undefined ? {} : { icon }),

@@ -139,10 +139,19 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(({
       }, 120);
     }, [closeOptions, onValueBlur]);
 
-  const handleClear = useCallback(() => {
+  const handleClear = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     setInputValue('');
     closeOptions();
-  }, [closeOptions]);
+
+    // Sem avisar quem controla o campo, limpar aqui apagaria só o texto visível:
+    // o estado do `Form`/`Filters` continuaria com o valor anterior e um submit
+    // salvaria de novo o item que o usuário acabou de limpar.
+    onValueChange?.(
+      '',
+      name,
+      event as unknown as React.ChangeEvent<HTMLInputElement>,
+    );
+  }, [closeOptions, name, onValueChange]);
 
   const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
       onInputKeyDown?.(event);

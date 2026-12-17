@@ -79,24 +79,9 @@ export class CategoryApiService extends BaseApiService<
    * `''` significa "apagar o campo" e vira `null` — é o único valor que a API aceita
    * para limpar: o pattern do hex recusa string vazia. O `mapEmptyStringsToNull` do
    * `BaseApiService` já faz isso no body raiz, mas **não desce em arrays**, então as
-   * subcategorias chegariam com `''` e o backend responderia 422. Normalizar aqui
-   * cobre os dois níveis.
+   * subcategorias chegariam com `''` e o backend responderia 422. O
+   * `nullableString` da base cobre os dois níveis.
    */
-  private nullableString(body: Record<string, unknown>, field: string): string | null | undefined {
-    const value = body[field];
-    if (value === undefined) {
-      return undefined;
-    }
-    if (value === null || value === '') {
-      return null;
-    }
-    if (typeof value !== 'string') {
-      throw new ServiceValidationError(`${field} must be a string.`);
-    }
-
-    return value;
-  }
-
   private toSubcategoriesPersist(value: unknown): SubcategoryPersistApiData[] {
     if (!Array.isArray(value) || value.length === 0) {
       throw new ServiceValidationError('subcategories must be a non-empty array.');

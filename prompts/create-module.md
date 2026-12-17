@@ -229,10 +229,10 @@ export class AccountApiService extends BaseApiService<AccountApiData, Account, A
     const name = this.requiredString(body, 'name');
     const color = this.optionalString(body, 'color', options);
     const agency = this.optionalString(body, 'agency', options);
-    const is_active = body['isActive'] === undefined ? true : Boolean(body['isActive']);
+    const is_active = body['is_active'] === undefined ? true : Boolean(body['is_active']);
     const description = this.optionalString(body, 'description', options);
-    const account_number = this.optionalString(body, 'accountNumber', options);
-    const financial_institution = this.optionalString(body, 'financialInstitution', options);
+    const account_number = this.optionalString(body, 'account_number', options);
+    const financial_institution = this.optionalString(body, 'financial_institution', options);
 
     return  {
       ...(icon === undefined ? {} : { icon }),
@@ -661,8 +661,8 @@ export default function AccountForm({ item, onSubmit, onCancel }: AccountFormPro
     color: item?.color ?? '',
     agency: item?.agency ?? '',
     description: item?.description ?? '',
-    account_number: item?.accountNumber ?? '',
-    financial_institution: item?.financialInstitution ?? '',
+    accountNumber: item?.accountNumber ?? '',
+    financialInstitution: item?.financialInstitution ?? '',
   }), [item]);
 
   const fields: FormProps['fields'] = useMemo(() => [

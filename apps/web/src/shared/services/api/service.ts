@@ -102,6 +102,30 @@ export abstract class BaseApiService<TApiData, TData, TPersist> {
     return value;
   }
 
+  /**
+   * Diferente de `optionalString`, preserva `null`: em `PUT` com `partial=True`
+   * uma chave omitida mantém o valor antigo no backend, então só o `null`
+   * explícito apaga o campo. `''` é normalizado para `null` porque é o que o
+   * `Form` entrega quando o usuário limpa um campo.
+   */
+  protected nullableString(
+    body: Record<string, unknown>,
+    field: string,
+  ): string | null | undefined {
+    const value = body[field];
+    if (value === undefined) {
+      return undefined;
+    }
+    if (value === null || value === '') {
+      return null;
+    }
+    if (typeof value !== 'string') {
+      throw new ServiceValidationError(`${field} must be a string.`);
+    }
+
+    return value;
+  }
+
   protected requiredString(body: Record<string, unknown>, field: string): string {
     const value = body[field];
     if (typeof value !== 'string' || !value.trim()) {

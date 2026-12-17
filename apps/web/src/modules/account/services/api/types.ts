@@ -35,5 +35,6 @@ export type AccountPersistApiData = {
   is_active: boolean;
   description?: string;
   account_number?: string;
-  financial_institution?: string;
+  /** `null` é o único valor que apaga o campo: no PUT, chave omitida é preservada. */
+  financial_institution?: string | null;
 }

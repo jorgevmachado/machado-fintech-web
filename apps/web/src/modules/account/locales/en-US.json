@@ -23,7 +23,10 @@
       },
       "financial_institution": {
         "label": "Financial Institution",
-        "placeholder": "Enter the financial institution"
+        "placeholder": "Search financial institution",
+        "loading": "Loading institutions...",
+        "empty": "No institution found",
+        "invalid": "Select a financial institution from the list."
       },
       "agency": {
         "label": "Agency",

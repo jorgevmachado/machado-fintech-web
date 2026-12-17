@@ -44,6 +44,7 @@ function apiInternals() {
     toData: (data: AccountApiData) => Account;
     toFilterApiData: (params: Record<string, string>) => Record<string, unknown>;
     toPersistApiData: (body: Record<string, unknown>) => Record<string, unknown>;
+    mapEmptyStringsToNull: (data: Record<string, unknown>) => Record<string, unknown>;
   };
 }
 
@@ -141,10 +142,10 @@ describe('Account API service', () => {
         name: 'Poupança',
         color: '#000',
         agency: '0002',
-        isActive: false,
+        is_active: false,
         description: 'Reserva',
-        accountNumber: '999',
-        financialInstitution: 'Banco Y',
+        account_number: '999',
+        financial_institution: 'Banco Y',
       }),
     ).toEqual({
       icon: 'wallet',
@@ -159,7 +160,7 @@ describe('Account API service', () => {
     });
   });
 
-  it('defaults is_active to true and drops empty optional fields', () => {
+  it('defaults is_active to true, drops empty optional fields and nulls the institution', () => {
     expect(
       apiInternals().toPersistApiData({
         type: AccountTypesMap.CASH,
@@ -168,16 +169,72 @@ describe('Account API service', () => {
         color: '',
         agency: '',
         description: '',
-        accountNumber: '',
-        financialInstitution: '',
+        account_number: '',
+        financial_institution: '',
       }),
-    ).toEqual({ type: AccountTypesMap.CASH, name: 'Carteira', is_active: true });
+    ).toEqual({
+      type: AccountTypesMap.CASH,
+      name: 'Carteira',
+      is_active: true,
+      // A instituição é o único opcional que precisa do `null` explícito:
+      // omitida, o PUT (`partial=True`) manteria o valor antigo no backend.
+      financial_institution: null,
+    });
   });
 
   it('rejects an unsupported account type', () => {
     expect(() =>
       apiInternals().toPersistApiData({ type: 'CRYPTO', name: 'Carteira' }),
     ).toThrow(ServiceValidationError);
+  });
+
+  it('keeps the institution when fed with the BFF output, not a camelCase body', () => {
+    // O `toPersistApiData` recebe o que o `AccountBffService.toPersist`
+    // devolve. Este teste amarra as duas camadas: antes, ler camelCase aqui
+    // descartava a instituição em silêncio e a conta era salva sem ela.
+    const bffBody = bffInternals().toPersist({
+      type: AccountTypesMap.CHECKING,
+      name: 'Conta',
+      isActive: true,
+      accountNumber: '123',
+      financialInstitution: 'Nubank',
+    });
+
+    expect(apiInternals().toPersistApiData(bffBody)).toEqual({
+      type: AccountTypesMap.CHECKING,
+      name: 'Conta',
+      is_active: true,
+      account_number: '123',
+      financial_institution: 'Nubank',
+    });
+  });
+
+  it('turns a cleared institution into null so the PUT actually erases it', () => {
+    // Cadeia real do update: form entrega `''` → BFF traduz para snake_case →
+    // `mapEmptyStringsToNull` converte para `null` → o serviço precisa manter
+    // esse `null`. Se ele fosse descartado, o PUT omitiria a chave e o backend
+    // (`partial=True`) manteria a instituição antiga.
+    const bffBody = bffInternals().toPersist({
+      type: AccountTypesMap.CHECKING,
+      name: 'Conta',
+      isActive: true,
+      financialInstitution: '',
+    });
+    const cleanBody = apiInternals().mapEmptyStringsToNull(bffBody);
+
+    expect(apiInternals().toPersistApiData(cleanBody))
+      .toEqual(expect.objectContaining({ financial_institution: null }));
+  });
+
+  it('omits the institution key entirely when the field never existed', () => {
+    // Diferente de "limpou o campo" (`null`), aqui a chave nem veio no corpo —
+    // omitir é o certo, senão todo create apagaria um valor que ninguém tocou.
+    expect(
+      apiInternals().toPersistApiData({
+        type: AccountTypesMap.CASH,
+        name: 'Carteira',
+      }),
+    ).toEqual({ type: AccountTypesMap.CASH, name: 'Carteira', is_active: true });
   });
 
   it('rejects a missing name', () => {

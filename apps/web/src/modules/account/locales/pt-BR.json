@@ -23,7 +23,10 @@
       },
       "financial_institution": {
         "label": "Instituição Financeira",
-        "placeholder": "Digite a instituição financeira"
+        "placeholder": "Buscar instituição financeira",
+        "loading": "Carregando instituições...",
+        "empty": "Nenhuma instituição encontrada",
+        "invalid": "Selecione uma instituição financeira da lista."
       },
       "agency": {
         "label": "Agência",

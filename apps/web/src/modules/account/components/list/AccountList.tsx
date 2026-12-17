@@ -49,12 +49,14 @@ export default function AccountList({
             </div>
 
             <div className="min-w-0">
-              <p className="truncate font-medium text-[color:var(--app-text,#0f172a)]">
+              {/* `Text` renderiza um <p>: um <p> externo aqui aninharia <p> em
+                  <p> e o React acusa erro de hidratação no browser. */}
+              <div className="truncate font-medium text-[color:var(--app-text,#0f172a)]">
                 {account.name}
                 {account.financialInstitution ? (
                   <Text size="sm" className="truncate text-sm text-[color:var(--app-text-muted,#64748b)]">{account.financialInstitution}</Text>
                 ) : null}
-              </p>
+              </div>
             </div>
           </div>
 
