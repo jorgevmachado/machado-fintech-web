@@ -1,5 +1,5 @@
 'use client';
-import React ,{ useState ,useCallback ,useMemo } from 'react';
+import React ,{ useCallback ,useMemo } from 'react';
 
 import { buildNavbarTheme ,TThemeTone } from '@fintech/theme';
 
@@ -35,12 +35,15 @@ export default function Navbar({
   withLanguageSwitch,
   isSidebarCollapsed,
 }: NavbarProps) {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(isSidebarCollapsed);
-
+  /**
+   * Sem cópia local do estado: `isSidebarCollapsed` já é a fonte da verdade no
+   * `Navigation`. Manter um `useState` espelho aqui fazia o ícone divergir do
+   * painel quando o shell mudava o estado por conta própria — ao navegar, ao
+   * fechar pelo backdrop ou ao trocar entre mobile e desktop.
+   */
   const handleToggleSidebar = useCallback(() => {
     onToggleSidebar();
-    setSidebarCollapsed(!sidebarCollapsed);
-  }, [onToggleSidebar, sidebarCollapsed]);
+  }, [onToggleSidebar]);
 
   const themes = useMemo(() => buildNavbarTheme(tone, variant), [tone, variant]);
 
@@ -54,13 +57,14 @@ export default function Navbar({
             className={themes.button}
             onClick={handleToggleSidebar}
             aria-label={
-              sidebarCollapsed
+              isSidebarCollapsed
                 ? 'navbar-expand-sidebar'
                 : 'navbar-collapse-sidebar'
             }
+            aria-expanded={!isSidebarCollapsed}
           >
             {
-              sidebarCollapsed
+              isSidebarCollapsed
                 ? <Icon icon="menu" size="2xl" />
                 : <Icon icon="menu-open" size="2xl" />
             }

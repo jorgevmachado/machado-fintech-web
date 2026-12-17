@@ -27,7 +27,9 @@ const buildNavbarIconTheme = (value: string): string => {
 const buildNavbarTitleTheme = (value: string): string => {
   const list = [
     'm-0' ,
-    'text-[1.05rem]' ,
+    'truncate' ,
+    'text-base' ,
+    'sm:text-[1.05rem]' ,
     'font-extrabold' ,
     'leading-tight' ,
     'tracking-[0.3px]' ,
@@ -46,7 +48,9 @@ const buildNavbarHeaderTheme = (value: string): string => {
       'min-h-[72px]' ,
       'items-center' ,
       'justify-between' ,
-      'px-6' ,
+      'gap-2' ,
+      'px-3' ,
+      'sm:px-6' ,
       value
     ]
   return normalizeClassString(list);

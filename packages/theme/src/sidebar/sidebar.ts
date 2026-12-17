@@ -15,18 +15,31 @@ const buildSidebarAsideTheme = (sidebar: string, border: string): string => {
     'border-r',
     'p-4 px-3',
     'shadow-[8px_0_26px_rgba(2,6,23,0.16)]',
-    'transition-[width] duration-300 ease-in-out',
+    // `translate` é a propriedade que as utilitárias `translate-x-*` do
+    // Tailwind v4 usam; sem ela na lista o drawer salta em vez de deslizar.
+    'transition-[width,translate] duration-300 ease-in-out',
     'max-[900px]:fixed',
     'max-[900px]:left-0',
     'max-[900px]:top-[72px]',
-    'max-[900px]:h-[calc(100vh-72px)]',
+    // `dvh` acompanha a barra de endereço do navegador móvel; com `vh` o fim
+    // do menu fica atrás dela.
+    'max-[900px]:h-[calc(100dvh-72px)]',
     'max-[900px]:w-[min(82vw,260px)]',
-    'max-[900px]:-translate-x-[102%]',
+    'max-[900px]:overflow-y-auto',
     sidebar,
     border,
   ];
   return normalizeClassString(list);
 }
+
+/**
+ * Estado do drawer no mobile como classes separadas, não como variante
+ * `data-[...]` empilhada: as duas utilitárias de `translate-x` têm a mesma
+ * especificidade, então só uma pode ser aplicada por vez para não depender da
+ * ordem em que o Tailwind emite o CSS.
+ */
+const SIDEBAR_MOBILE_CLOSED = 'max-[900px]:-translate-x-[102%]';
+const SIDEBAR_MOBILE_OPEN = 'max-[900px]:translate-x-0';
 
 const buildSidebarButtonLogoutTheme = (value: string): string => {
   const list = [
@@ -56,6 +69,8 @@ const buildSidebarButtonItemTheme = (item: string, hover: string): string => {
     'rounded-xl border border-transparent',
     'px-3 py-[11px]',
     'text-[0.92rem]',
+    // Alvo de toque confortável no dedo (~44px de altura).
+    'max-[900px]:py-3',
     'transition-all duration-200',
     'hover:translate-x-px',
     'focus-visible:outline-2',
@@ -108,6 +123,8 @@ export const buildSidebarTheme = (tone: TThemeTone = 'neutral' ,variant: TThemeV
   return {
     text: appearance.text,
     aside: buildSidebarAsideTheme(appearance.sidebar, appearance.border),
+    asideMobileClosed: SIDEBAR_MOBILE_CLOSED,
+    asideMobileOpen: SIDEBAR_MOBILE_OPEN,
     buttonLogout: buildSidebarButtonLogoutTheme(appearance.logout),
 
     buttonItem: buildSidebarButtonItemTheme(appearance.item, appearance.itemHover),

@@ -21,7 +21,10 @@ export type TMenuItem = TMenuItemChildren & {
   disabled?: boolean;
 }
 
-export type MenuItemClassNames = Omit<BuildSidebarThemeResult, 'text' | 'aside' | 'buttonLogout'>;
+export type MenuItemClassNames = Omit<
+  BuildSidebarThemeResult,
+  'text' | 'aside' | 'asideMobileClosed' | 'asideMobileOpen' | 'buttonLogout'
+>;
 
 type MenuItemProps = TMenuItem & {
   pathname: string;

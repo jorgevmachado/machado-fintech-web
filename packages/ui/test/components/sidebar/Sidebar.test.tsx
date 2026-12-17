@@ -447,4 +447,40 @@ describe('Sidebar', () => {
     ).toBeDisabled();
   });
 
+  it('should slide the drawer off-screen by default', () => {
+    const { container } = renderSidebar();
+
+    const aside = container.firstChild as HTMLElement;
+
+    expect(aside).toHaveClass('max-[900px]:-translate-x-[102%]');
+    expect(aside).not.toHaveClass('max-[900px]:translate-x-0');
+  });
+
+  it('should slide the drawer into view when isMobileOpen is set', () => {
+    const { container } = renderSidebar({ isMobileOpen: true });
+
+    const aside = container.firstChild as HTMLElement;
+
+    expect(aside).toHaveClass('max-[900px]:translate-x-0');
+    expect(aside).not.toHaveClass('max-[900px]:-translate-x-[102%]');
+  });
+
+  it('should hide the closed drawer from the a11y tree and the tab order', () => {
+    const { container } = renderSidebar({ isMobileInert: true });
+
+    const aside = container.firstChild as HTMLElement;
+
+    expect(aside).toHaveAttribute('aria-hidden', 'true');
+    expect(aside).toHaveAttribute('inert');
+  });
+
+  it('should keep the drawer focusable when it is open', () => {
+    const { container } = renderSidebar({ isMobileOpen: true, isMobileInert: false });
+
+    const aside = container.firstChild as HTMLElement;
+
+    expect(aside).not.toHaveAttribute('aria-hidden');
+    expect(aside).not.toHaveAttribute('inert');
+  });
+
 });

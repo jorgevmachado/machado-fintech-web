@@ -19,6 +19,8 @@ import type { ThemeMode } from '../theme-switcher';
 import { Navbar } from '../navbar';
 import { Sidebar, type TMenuItem } from '../sidebar';
 
+import { useIsMobileViewport } from './hooks';
+
 type NavigationProps = {
   tone?: TThemeTone;
   menu: Array<TMenuItem>;
@@ -54,7 +56,71 @@ export default function Navigation({
   withLanguageSwitch,
 }: NavigationProps) {
   const { t } = useAppTranslation();
+
+  /**
+   * Dois estados, não um: no desktop o botão do navbar colapsa a largura do
+   * painel; no mobile ele abre e fecha o drawer. Compartilhar a mesma flag
+   * fazia o drawer nascer aberto (o padrão do desktop é expandido) e o
+   * `isCollapsed` escondia os rótulos do menu mobile.
+   */
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  const viewport = useIsMobileViewport();
+
+  /**
+   * O drawer guarda a geração do viewport em que foi aberto. Girar o aparelho
+   * ou alargar a janela incrementa essa geração, então o drawer deixa de valer
+   * sem precisar de um efeito que chame `setState` depois do paint.
+   */
+  const [mobileDrawer, setMobileDrawer] = useState<{ generation: number } | null>(null);
+
+  /**
+   * Fechar ao navegar é um ajuste de estado durante o render — o padrão que o
+   * próprio React documenta para reagir a mudança de prop. Fazer isso num
+   * efeito pintaria um frame com o menu antigo aberto sobre a rota nova.
+   */
+  const [pathnameAtRender, setPathnameAtRender] = useState(pathname);
+  if (pathnameAtRender !== pathname) {
+    setPathnameAtRender(pathname);
+    setMobileDrawer(null);
+  }
+
+  const isMobileSidebarOpen = Boolean(
+    mobileDrawer && viewport.isMobile && mobileDrawer.generation === viewport.generation,
+  );
+
+  const closeMobileSidebar = useCallback(() => {
+    setMobileDrawer(null);
+  }, []);
+
+  const toggleMobileSidebar = useCallback(() => {
+    setMobileDrawer(isMobileSidebarOpen ? null : { generation: viewport.generation });
+  }, [isMobileSidebarOpen, viewport.generation]);
+
+  useEffect(() => {
+    if (!isMobileSidebarOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeMobileSidebar();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    /**
+     * Trava o scroll do documento enquanto o drawer cobre a tela: sem isso o
+     * conteúdo atrás rola junto com o dedo e o menu perde a referência.
+     */
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isMobileSidebarOpen, closeMobileSidebar]);
 
   /**
    * O shell é o dono do tema: o `ThemeSwitcher` que ele renderiza é controlado,
@@ -91,11 +157,23 @@ export default function Navigation({
 
   const navigationTheme = useMemo(() => buildNavigationTheme(themeMode), [themeMode]);
 
-  const isSidebarVisible = isAuthenticated && !isSidebarCollapsed;
+  const isMobileSidebarVisible = isAuthenticated && viewport.isMobile && isMobileSidebarOpen;
 
   const handleToggleSidebar = useCallback(() => {
+    if (viewport.isMobile) {
+      toggleMobileSidebar();
+      return;
+    }
     setIsSidebarCollapsed((prev) => !prev);
-  }, []);
+  }, [viewport.isMobile, toggleMobileSidebar]);
+
+  /**
+   * O `Navbar` desenha o ícone a partir de "colapsado". No mobile o que ele
+   * deve refletir é o drawer fechado, não a largura do painel.
+   */
+  const isNavbarSidebarCollapsed = viewport.isMobile
+    ? !isMobileSidebarOpen
+    : isSidebarCollapsed;
 
   const translatedMenu = useMemo(() => {
     if(!withLanguageSwitch) {
@@ -150,7 +228,7 @@ export default function Navigation({
         onToggleSidebar={handleToggleSidebar}
         withThemeSwitcher={withThemeSwitcher}
         withLanguageSwitch={withLanguageSwitch}
-        isSidebarCollapsed={isSidebarCollapsed}
+        isSidebarCollapsed={isNavbarSidebarCollapsed}
       />
 
       <div
@@ -169,14 +247,19 @@ export default function Navigation({
             tone={tone}
             items={translatedMenu}
             variant={themeMode}
-            isCollapsed={isSidebarCollapsed}
+            isCollapsed={viewport.isMobile ? false : isSidebarCollapsed}
+            isMobileOpen={isMobileSidebarOpen}
+            isMobileInert={viewport.isMobile && !isMobileSidebarOpen}
             pathname={pathname}
             logout={translatedLogout}
-            onItemClick={onItemClick}
+            onItemClick={(item) => {
+              closeMobileSidebar();
+              onItemClick(item);
+            }}
           />
         )}
 
-        {isSidebarVisible && (
+        {isMobileSidebarVisible && (
           <button
             type="button"
             className="
@@ -189,10 +272,9 @@ export default function Navigation({
               border-0
               bg-[rgba(15,23,42,0.42)]
               backdrop-blur-[1px]
-              min-[901px]:hidden
             "
             aria-label="Navigation Close Sidebar"
-            onClick={handleToggleSidebar}
+            onClick={closeMobileSidebar}
           />
         )}
         <main

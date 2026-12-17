@@ -24,9 +24,28 @@ type SidebarProps = {
   pathname: string;
   onItemClick: (item: TMenuItem) => void;
   isCollapsed: boolean;
+  /**
+   * Drawer aberto no mobile. O padrão é `false` porque o SSR não conhece o
+   * viewport: assim o primeiro paint no celular já vem com o painel fora da
+   * tela, sem o flash de um drawer aberto. No desktop a classe é inerte —
+   * quem controla largura e rótulos ali é o `isCollapsed`.
+   */
+  isMobileOpen?: boolean;
+  /** Esconde o painel fechado da árvore de acessibilidade e do Tab. */
+  isMobileInert?: boolean;
 }
 
-export default function Sidebar({ tone = 'primary', items, logout, variant, pathname, onItemClick, isCollapsed }: SidebarProps) {
+export default function Sidebar({
+  tone = 'primary',
+  items,
+  logout,
+  variant,
+  pathname,
+  onItemClick,
+  isCollapsed,
+  isMobileOpen = false,
+  isMobileInert = false,
+}: SidebarProps) {
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
 
   const themes = useMemo(() => buildSidebarTheme(tone, variant), [tone, variant]);
@@ -39,7 +58,12 @@ export default function Sidebar({ tone = 'primary', items, logout, variant, path
   };
 
   return (
-    <aside className={themes.aside} aria-label="Sidebar">
+    <aside
+      className={`${themes.aside} ${isMobileOpen ? themes.asideMobileOpen : themes.asideMobileClosed}`}
+      aria-label="Sidebar"
+      aria-hidden={isMobileInert || undefined}
+      inert={isMobileInert || undefined}
+    >
       <nav className="flex flex-1 flex-col gap-2" aria-label="Navigation Authentication">
         {items.map((item, index) => (
             <MenuItem

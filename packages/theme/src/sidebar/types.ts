@@ -19,6 +19,8 @@ export type TSidebarThemeVariant = Record<TThemeVariant, TSidebarVariantsTheme>;
 export type BuildSidebarThemeResult = {
   text: string;
   aside: string;
+  asideMobileClosed: string;
+  asideMobileOpen: string;
   buttonItem: string;
   buttonChild: string;
   buttonLogout: string;
