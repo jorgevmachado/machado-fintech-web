@@ -5,11 +5,12 @@ import { usePathname ,useRouter ,useSearchParams } from 'next/navigation';
 import {
   type FormProps ,
   type FormValidation ,
-  useAlert,
-  Text,
-  Form,
-  Button,
-  Lang,
+  useAlert ,
+  Text ,
+  Form ,
+  Button ,
+  Lang ,
+  useLoading ,
 } from '@fintech/ui';
 
 import { loginAction, registerAction } from '../actions';
@@ -95,6 +96,7 @@ export default function JoinPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { showAlert } = useAlert();
+  const { execute, isLoading } = useLoading();
 
   const modeParam = searchParams.get('mode');
   const authMode: AuthMode = (!modeParam || (modeParam !== 'login' && modeParam !== 'register')) ? 'login' : modeParam;
@@ -109,32 +111,46 @@ export default function JoinPage() {
 
   const handleModeChange = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
       event.preventDefault();
+      if (isLoading) {
+        return;
+      }
       const newMode = mode === 'login' ? 'register' : 'login';
       changeMode(newMode);
-    } ,[changeMode, mode]);
+    } ,[changeMode, isLoading, mode]);
 
   const handleOnSuccess = useCallback(async (data: Record<string ,string>) => {
-    if (mode === 'register') {
-      const { status ,message } = await registerAction(data);
-      showAlert({
-        variant: status === 'success' ? 'success' : 'error' ,
-        message: message ,
-        position: 'top-right' ,
-      });
-      if (status === 'success') {
-        changeMode('login');
-      }
+    if (isLoading) {
+      return;
     }
 
-    if (mode === 'login') {
+    if (mode === 'register') {
+      return await execute(async () => {
+        const { status ,message } = await registerAction(data);
+
+        showAlert({
+          variant: status === 'success' ? 'success' : 'error' ,
+          message: message ,
+          position: 'top-right' ,
+        });
+
+        if (status === 'success') {
+          changeMode('login');
+        }
+
+        return;
+      })
+    }
+
+    return await execute(async () => {
       const { status ,message } = await loginAction(data);
       showAlert({
         variant: status === 'success' ? 'success' : 'error' ,
         message: message ,
         position: 'top-right' ,
       });
-    }
-  } ,[changeMode, mode, showAlert]);
+      return;
+    })
+  } ,[changeMode, execute, isLoading, mode, showAlert]);
 
   const handleOnError = useCallback((validation: FormValidation) => {
     showAlert({
@@ -145,8 +161,20 @@ export default function JoinPage() {
   } ,[showAlert]);
 
   const formProps = useMemo(() => {
-    return FORM[mode];
-  } ,[mode]);
+    const current = FORM[mode];
+
+    return {
+      ...current,
+      actions: current.actions && {
+        ...current.actions,
+        submit: {
+          ...current.actions.submit,
+          isLoading,
+          loadingText: `auth.${mode}.submitting`,
+        },
+      },
+    };
+  } ,[isLoading, mode]);
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
