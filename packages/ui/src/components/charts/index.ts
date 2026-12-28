@@ -5,6 +5,11 @@ export {
   type BarChartSeries,
 } from './bar-chart';
 export {
+  default as DonutChart ,
+  type DonutChartDatum ,
+  type DonutChartProps ,
+} from './donut-chart';
+export {
   default as LineChart ,
   type LineChartData ,
   type LineChartProps ,

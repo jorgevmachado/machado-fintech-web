@@ -1,3 +1,4 @@
+export * from './dashboard';
 export { transactionsLocales } from './locales';
 export * from './scheduled-transaction';
 export * from './statement';

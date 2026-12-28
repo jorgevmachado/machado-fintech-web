@@ -285,6 +285,80 @@
         "mark_pending": "Mark \"{{name}}\" as pending",
         "mark_settled": "Mark \"{{name}}\" as settled"
       }
+    },
+    "dashboard": {
+      "badge": "Dashboard",
+      "subtitle": "Overview of the selected month",
+      "loading": "Loading the month dashboard",
+      "previous_month": "Previous month",
+      "next_month": "Next month",
+      "truncated": "This month reached the statement limit: the indicators consider the first entries of the month.",
+      "error": {
+        "title": "Could not load the month.",
+        "retry": "Try again"
+      },
+      "summary": {
+        "section_label": "Month indicators",
+        "expected_result": "Expected result",
+        "expected_result_hint": "inflows minus outflows, pending and settled",
+        "settled_result": "Settled result",
+        "inflow": "Inflows",
+        "outflow": "Outflows",
+        "expected_in_month": "expected this month",
+        "settled": "Settled",
+        "settled_meter": "{{title}} settled",
+        "settlement": "Settlement",
+        "settlement_progress": "Settlement progress",
+        "of": "of",
+        "settled_count_hint": "settled transactions"
+      },
+      "category_chart": {
+        "title": "Spending by category",
+        "description": "Outflows of the month, pending and settled",
+        "empty": "No spending this month"
+      },
+      "account_chart": {
+        "title": "Outflows by account",
+        "description": "Where the money of the month comes from",
+        "empty": "No outflows this month"
+      },
+      "chart": {
+        "total": "Total",
+        "others": "Others",
+        "unclassified": "Unclassified"
+      },
+      "pending": {
+        "title": "Pending",
+        "description": "What has not been settled this month",
+        "overdue": "Overdue",
+        "upcoming": "Upcoming",
+        "empty_overdue": "No overdue entries",
+        "empty_upcoming": "No upcoming entries",
+        "more": "and {{remaining}} more"
+      },
+      "onboarding": {
+        "title": "Getting started",
+        "subtitle": "Complete the basics to follow your month.",
+        "progress": "{{done}} of {{total}}",
+        "done": "done",
+        "step_account_title": "Register the first account",
+        "step_account_desc": "Where the money comes in and out.",
+        "step_category_title": "Apply the default categories",
+        "step_category_desc": "To know where the spending goes.",
+        "step_transaction_title": "Record the first transaction",
+        "step_transaction_desc": "The first entry of this month."
+      },
+      "shortcuts": {
+        "title": "Shortcuts",
+        "statement": "Monthly statement",
+        "statement_desc": "Entries of the month, with filters",
+        "category": "Categories",
+        "category_desc": "Organize where the money goes",
+        "card": "Credit card",
+        "card_desc": "Invoices and limits",
+        "receipt": "Receipts",
+        "receipt_desc": "Reading and receipt rules"
+      }
     }
   }
 }

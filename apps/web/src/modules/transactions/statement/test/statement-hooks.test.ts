@@ -300,12 +300,23 @@ describe('deserializeStatementPreferences', () => {
     });
   });
 
-  it('discards the stored period in favour of the current month', () => {
+  it('restores a valid stored period, so the selected month survives a reload', () => {
     const preferences = deserializeStatementPreferences(
       JSON.stringify({ ...valid, filters: { start_date: '2020-01-01', end_date: '2020-01-31' } }),
     );
 
-    expect(preferences.filters).toEqual(createDefaultPeriod());
+    expect(preferences.filters).toEqual({ start_date: '2020-01-01', end_date: '2020-01-31' });
+  });
+
+  it.each([
+    ['a missing period', { status: TransactionStatusMap.SETTLED }],
+    ['a malformed date', { start_date: '2020-1-1', end_date: '2020-01-31' }],
+    ['an impossible date', { start_date: '2020-02-31', end_date: '2020-03-01' }],
+    ['an inverted period', { start_date: '2020-01-31', end_date: '2020-01-01' }],
+  ])('falls back to the current month for %s', (_label, filters) => {
+    const preferences = deserializeStatementPreferences(JSON.stringify({ ...valid, filters }));
+
+    expect(preferences.filters).toMatchObject(createDefaultPeriod());
   });
 
   it('rejects an unknown version', () => {

@@ -138,7 +138,7 @@ describe('useStatementPreferences', () => {
     expect(result.current.preferences.filters.start_date).toBe(createDefaultPeriod().start_date);
   });
 
-  it('restores the preferences from the storage', () => {
+  it('restores the preferences from the storage, including the selected month', () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -156,7 +156,24 @@ describe('useStatementPreferences', () => {
     expect(result.current.preferences.grouping).toBe('category');
     expect(result.current.preferences.filtersOpen).toBe(true);
     expect(result.current.preferences.filters.status).toBe(TransactionStatusMap.SETTLED);
-    expect(result.current.preferences.filters.start_date).toBe(createDefaultPeriod().start_date);
+    expect(result.current.preferences.filters.start_date).toBe('2020-01-01');
+    expect(result.current.preferences.filters.end_date).toBe('2020-01-31');
+  });
+
+  it.each([
+    ['a missing period', { status: TransactionStatusMap.SETTLED }, { status: TransactionStatusMap.SETTLED }],
+    ['a malformed date', { start_date: '2020-1-1', end_date: '2020-01-31' }, {}],
+    ['an impossible date', { start_date: '2020-02-31', end_date: '2020-03-01' }, {}],
+    ['an inverted period', { start_date: '2020-01-31', end_date: '2020-01-01' }, {}],
+  ])('falls back to the current month for %s', (_label, filters, extra) => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: 1, view: 'table', grouping: 'account', filtersOpen: false, filters }),
+    );
+
+    const { result } = renderHook(() => useStatementPreferences());
+
+    expect(result.current.preferences.filters).toEqual({ ...createDefaultPeriod(), ...extra });
   });
 
   it('falls back to the defaults when the storage is corrupt', () => {

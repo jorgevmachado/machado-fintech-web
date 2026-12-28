@@ -1,0 +1,172 @@
+'use client';
+import { Button, useTranslationResolver, useUI } from '@fintech/ui';
+
+import { PageSectionHeader } from '@/src/components';
+import { Card } from '@/src/components/card';
+import { cn } from '@/src/shared/temp-class-name';
+
+import useStatement from '../../statement/hooks/use-statement';
+import DashboardBreakdownChart from '../components/breakdown-chart/DashboardBreakdownChart';
+import DashboardOnboarding from '../components/onboarding/DashboardOnboarding';
+import DashboardPending from '../components/pending/DashboardPending';
+import DashboardShortcuts from '../components/shortcuts/DashboardShortcuts';
+import DashboardSummary from '../components/summary/DashboardSummary';
+import useDashboardMonth from '../hooks/use-dashboard-month';
+import useDashboardOnboarding from '../hooks/use-dashboard-onboarding';
+import { useDashboardSummary } from '../hooks/use-dashboard-summary';
+
+/** Altura mínima compartilhada pelos cards de gráfico/lista e seus skeletons, para trocar de mês não "pular". */
+const PANEL_MIN_HEIGHT = 'min-h-96';
+
+/**
+ * Grade de largura total dos painéis do mês: os dois gráficos lado a lado a partir
+ * de `xl`, e uma terceira coluna para as pendências em telas bem largas.
+ */
+const PANELS_GRID = 'grid gap-6 xl:grid-cols-12';
+const DONUT_PANEL = 'xl:col-span-6 2xl:col-span-4';
+const PENDING_PANEL = 'xl:col-span-12 2xl:col-span-4';
+
+function SkeletonBlock({ className }: { className: string }) {
+  return (
+    <div
+      className={cn([
+        'animate-pulse rounded-xl border border-[color:var(--app-border,#e2e8f0)] bg-[color:var(--app-surface-muted,#f1f5f9)]',
+        className,
+      ])}
+    />
+  );
+}
+
+/** Placeholders com as grades e alturas aproximadas dos blocos finais. */
+function DashboardSkeleton({ label }: { label: string }) {
+  return (
+    <div aria-busy="true" aria-label={label} className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((index) => (
+          <SkeletonBlock key={index} className="h-44" />
+        ))}
+      </div>
+      <div className={PANELS_GRID}>
+        <SkeletonBlock className={cn([PANEL_MIN_HEIGHT, DONUT_PANEL])} />
+        <SkeletonBlock className={cn([PANEL_MIN_HEIGHT, DONUT_PANEL])} />
+        <SkeletonBlock className={cn([PANEL_MIN_HEIGHT, PENDING_PANEL])} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Home da área privada: visão somente leitura do mês selecionado no cabeçalho.
+ * Todo número vem do extrato daquele mês, numa única requisição.
+ */
+export default function MonthDashboardPage() {
+  const { resolve } = useTranslationResolver();
+  const { locale } = useUI();
+  const { monthLabel, filters, previousMonth, nextMonth } = useDashboardMonth();
+  const { entries, isLoading, error, refresh } = useStatement(filters);
+  const onboarding = useDashboardOnboarding();
+
+  const { summary, pending, byCategory, byAccount } = useDashboardSummary(entries, {
+    unclassified: resolve('transactions.dashboard.chart.unclassified'),
+    others: resolve('transactions.dashboard.chart.others'),
+  });
+
+  const isStatementReady = !isLoading && !error;
+  const showOnboarding = onboarding.status === 'ready' && isStatementReady;
+
+  function renderMonthBlocks() {
+    if (isLoading) return <DashboardSkeleton label={resolve('transactions.dashboard.loading')} />;
+
+    if (error) {
+      return (
+        <Card role="alert" className="flex flex-col items-start gap-4 p-6">
+          <div className="space-y-1">
+            <p className="font-medium text-[color:var(--app-text-strong,#020617)]">
+              {resolve('transactions.dashboard.error.title')}
+            </p>
+            <p className="text-sm text-[color:var(--app-negative-strong,#991b1b)]">{resolve(error)}</p>
+          </div>
+          <Button type="button" appearance="outline" onClick={refresh}>
+            {resolve('transactions.dashboard.error.retry')}
+          </Button>
+        </Card>
+      );
+    }
+
+    return (
+      <div className="space-y-6">
+        <DashboardSummary summary={summary} locale={locale} />
+        <div className={PANELS_GRID}>
+          <div className={cn([PANEL_MIN_HEIGHT, DONUT_PANEL])}>
+            <DashboardBreakdownChart
+              title={resolve('transactions.dashboard.category_chart.title')}
+              description={resolve('transactions.dashboard.category_chart.description')}
+              slices={byCategory.slices}
+              totalOutflow={byCategory.totalOutflow}
+              emptyText={resolve('transactions.dashboard.category_chart.empty')}
+              centerLabel={resolve('transactions.dashboard.chart.total')}
+              icon="chart-line"
+              locale={locale}
+            />
+          </div>
+          <div className={cn([PANEL_MIN_HEIGHT, DONUT_PANEL])}>
+            <DashboardBreakdownChart
+              title={resolve('transactions.dashboard.account_chart.title')}
+              description={resolve('transactions.dashboard.account_chart.description')}
+              slices={byAccount.slices}
+              totalOutflow={byAccount.totalOutflow}
+              emptyText={resolve('transactions.dashboard.account_chart.empty')}
+              centerLabel={resolve('transactions.dashboard.chart.total')}
+              icon="landmark"
+              locale={locale}
+            />
+          </div>
+          <div className={cn([PANEL_MIN_HEIGHT, PENDING_PANEL])}>
+            <DashboardPending overdue={pending.overdue} upcoming={pending.upcoming} locale={locale} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full space-y-6">
+      <PageSectionHeader
+        badge={resolve('transactions.dashboard.badge')}
+        title={monthLabel}
+        subtitle={resolve('transactions.dashboard.subtitle')}
+        aside={
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              appearance="icon"
+              iconLeft="chevron-left"
+              aria-label={resolve('transactions.dashboard.previous_month')}
+              onClick={previousMonth}
+            />
+            <Button
+              type="button"
+              appearance="icon"
+              iconLeft="chevron-right"
+              aria-label={resolve('transactions.dashboard.next_month')}
+              onClick={nextMonth}
+            />
+          </div>
+        }
+      />
+
+      {showOnboarding ? (
+        <DashboardOnboarding
+          hasAccounts={onboarding.hasAccounts}
+          hasActiveCategories={onboarding.hasActiveCategories}
+          hasTransactions={summary.activeCount > 0}
+        />
+      ) : null}
+
+      {renderMonthBlocks()}
+
+      <DashboardShortcuts />
+
+    </div>
+  );
+}

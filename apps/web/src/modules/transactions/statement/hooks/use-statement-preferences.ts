@@ -1,5 +1,5 @@
 'use client';
-import { useCallback ,useState } from 'react';
+import { useCallback ,useState ,useSyncExternalStore } from 'react';
 
 import { useUI } from '@fintech/ui';
 
@@ -150,16 +150,42 @@ function invalidPreferences(reason: string): never {
   throw new Error(`Invalid statement preferences: ${reason}`);
 }
 
+/** `YYYY-MM-DD` completo e com data real (o `Date` normaliza `2026-02-31`, então o texto é reconferido). */
+function isDateOnly(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+  // O regex acima garante as três partes: o `split` nunca devolve menos que isso.
+  const [year, month, day] = value.split('-') as [string, string, string];
+  const parsed = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+
+  return toDateOnly(parsed.getUTCFullYear(), parsed.getUTCMonth() + 1, parsed.getUTCDate()) === value;
+}
+
+/** Reads the stored period, falling back to the current month when it is missing or malformed. */
+function parsePeriod(value: Record<string, unknown>): { start_date: string; end_date: string } {
+  const { start_date, end_date } = value;
+
+  if (!isDateOnly(start_date) || !isDateOnly(end_date) || start_date > end_date) {
+    return createDefaultPeriod();
+  }
+
+  return { start_date, end_date };
+}
+
 /**
  * Reads only the known filters. An invalid filter discards the whole object, so
- * a half-restored choice never reaches the first request. The period always
- * comes from the selected month, never from the storage.
+ * a half-restored choice never reaches the first request.
+ *
+ * The period is restored from the storage when it is a valid `YYYY-MM-DD` pair:
+ * it is the month selected in the dashboard, and dropping it would send the
+ * first request of a reload back to the current month — a different month than
+ * the one the user was looking at.
  */
 function parseFilters(value: unknown): TStatementFilter {
   if (!isRecord(value)) return invalidPreferences('filters');
 
   const { direction, status, account_id, credit_card_id, only_credit_card } = value;
-  const period = createDefaultPeriod();
+  const period = parsePeriod(value);
 
   const filters: TStatementFilter = { ...period };
 
@@ -222,6 +248,14 @@ export function deserializeStatementPreferences(rawValue: string): StatementPref
   };
 }
 
+/**
+ * O gate de hidratação não observa nada: só precisa que servidor e cliente
+ * discordem uma vez, e o React já relê o snapshot do cliente após hidratar.
+ */
+const subscribeToNothing = (): (() => void) => () => {};
+const getClientHydrated = (): boolean => true;
+const getServerHydrated = (): boolean => false;
+
 export default function useStatementPreferences() {
   const { locale } = useUI();
   const [defaultPreferences] = useState(createDefaultPreferences);
@@ -275,7 +309,31 @@ export default function useStatementPreferences() {
     [setPreferences],
   );
 
-  const monthLabel = formatMonthLabel(preferences.filters.start_date, locale);
+  /**
+   * O período gravado é lido no inicializador do `useState`, então no servidor o
+   * rótulo é o mês corrente e no primeiro render do cliente já é o mês
+   * restaurado: o texto divergiria na hidratação (aviso do React e troca
+   * visível no título da tela).
+   *
+   * O gate repete no primeiro render do cliente exatamente o que o servidor
+   * pintou e só então mostra o mês real. Ele adia **apenas o texto**:
+   * `preferences` continua vindo do storage desde o início, senão a requisição
+   * do extrato sairia com o período errado e seria refeita.
+   *
+   * `useSyncExternalStore` e não `useState` + efeito: o snapshot do servidor é
+   * `false` e o do cliente `true`, então o React lê o segundo logo após hidratar
+   * sem um `setState` dentro de efeito (que encadearia renders).
+   */
+  const isHydrated = useSyncExternalStore(
+    subscribeToNothing,
+    getClientHydrated,
+    getServerHydrated,
+  );
+
+  const monthLabel = formatMonthLabel(
+    (isHydrated ? preferences : defaultPreferences).filters.start_date,
+    locale,
+  );
 
   return {
     preferences,

@@ -201,6 +201,19 @@ describe('Accordion', () => {
 
       expect(onValueChange).toHaveBeenCalledWith(['billing']);
     });
+
+    it('should report the next list without changing state when controlled', () => {
+      // Em modo controlado o estado é do consumidor: o componente não pode
+      // abrir nada por conta própria, só anunciar a intenção.
+      const onValueChange = jest.fn();
+      render(<Harness mode="multiple" value={['shipping']} onValueChange={onValueChange} />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Billing' }));
+
+      expect(onValueChange).toHaveBeenCalledWith(['shipping', 'billing']);
+      expect(screen.getAllByRole('region')).toHaveLength(1);
+      expect(screen.getByRole('button', { name: 'Billing' })).toHaveAttribute('aria-expanded', 'false');
+    });
   });
 
   describe('disabled and icon', () => {

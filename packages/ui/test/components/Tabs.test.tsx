@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import { Tabs } from '../../src';
 
@@ -224,6 +224,43 @@ describe('Tabs', () => {
       fireEvent.keyDown(screen.getByRole('tablist'), { key: 'a' });
 
       expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('should enter the list from the matching edge when no enabled tab is selected', () => {
+      // `defaultValue` aponta para uma aba desabilitada: nenhuma aba
+      // habilitada fica selecionada, então o movimento não tem âncora e
+      // precisa começar pela ponta da direção em vez de não fazer nada.
+      render(<Harness defaultValue="history" />);
+      fireEvent.keyDown(screen.getByRole('tablist'), { key: 'ArrowRight' });
+      expect(screen.getByRole('tab', { name: 'Overview' })).toHaveFocus();
+
+      cleanup();
+      render(<Harness defaultValue="history" />);
+      fireEvent.keyDown(screen.getByRole('tablist'), { key: 'ArrowLeft' });
+      expect(screen.getByRole('tab', { name: 'Details' })).toHaveFocus();
+    });
+
+    it('should not move focus when every tab is disabled', () => {
+      render(
+        <Tabs
+          ariaLabel="Sections"
+          items={[
+            { value: 'a', label: 'A', content: 'A body', disabled: true },
+            { value: 'b', label: 'B', content: 'B body', disabled: true },
+          ]}
+        />,
+      );
+
+      const tablist = screen.getByRole('tablist');
+
+      fireEvent.keyDown(tablist, { key: 'ArrowRight' });
+      fireEvent.keyDown(tablist, { key: 'ArrowLeft' });
+      fireEvent.keyDown(tablist, { key: 'Home' });
+      fireEvent.keyDown(tablist, { key: 'End' });
+
+      screen.getAllByRole('tab').forEach((tab) => {
+        expect(tab).not.toHaveFocus();
+      });
     });
   });
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useId, useMemo, useState } from 'react';
 
 import { buildTabsTheme, buildTabsTriggerTheme } from '@fintech/theme';
 
@@ -14,6 +14,14 @@ import type { TabsProps } from './types';
  */
 const buildSlotId = (baseId: string, kind: 'tab' | 'panel', value: string): string =>
   `${baseId}-${kind}-${value.trim().replace(/\s+/g, '-')}`;
+
+/**
+ * Abas alcançáveis pelo teclado, na ordem do DOM. O `tablist` vem do
+ * `event.currentTarget` do handler — ele só roda com a lista montada, então
+ * não há ref a ler nem lista ausente a tratar.
+ */
+const enabledTabsIn = (list: HTMLDivElement): Array<HTMLButtonElement> =>
+  Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([aria-disabled="true"])'));
 
 export default function Tabs<T extends string = string>({
   items,
@@ -29,7 +37,6 @@ export default function Tabs<T extends string = string>({
 }: TabsProps<T>) {
   const baseId = useId();
   const { resolveChildren } = useTranslationResolver();
-  const listRef = useRef<HTMLDivElement>(null);
   const [internalValue, setInternalValue] = useState<T | undefined>(defaultValue);
 
   const isControlled = value !== undefined;
@@ -52,8 +59,8 @@ export default function Tabs<T extends string = string>({
     onValueChange?.(nextValue as T);
   }, [isControlled, onValueChange]);
 
-  const moveFocus = useCallback((direction: 1 | -1) => {
-    const tabs = Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([aria-disabled="true"])') ?? []);
+  const moveFocus = useCallback((list: HTMLDivElement, direction: 1 | -1) => {
+    const tabs = enabledTabsIn(list);
 
     if (tabs.length === 0) {
       return;
@@ -61,6 +68,8 @@ export default function Tabs<T extends string = string>({
 
     const focusedIndex = tabs.findIndex((tab) => tab === document.activeElement);
     const selectedIndex = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+    // Nenhuma aba habilitada está selecionada quando o `defaultValue` aponta
+    // para uma aba desabilitada: o movimento começa pela ponta da direção.
     const anchorIndex = focusedIndex !== -1 ? focusedIndex : selectedIndex;
     const nextIndex = anchorIndex === -1
       ? (direction === 1 ? 0 : tabs.length - 1)
@@ -74,8 +83,8 @@ export default function Tabs<T extends string = string>({
     }
   }, [activationMode, selectValue]);
 
-  const moveToEdge = useCallback((edge: 'first' | 'last') => {
-    const tabs = Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([aria-disabled="true"])') ?? []);
+  const moveToEdge = useCallback((list: HTMLDivElement, edge: 'first' | 'last') => {
+    const tabs = enabledTabsIn(list);
     const target = edge === 'first' ? tabs[0] : tabs[tabs.length - 1];
 
     target?.focus();
@@ -90,20 +99,20 @@ export default function Tabs<T extends string = string>({
       case 'ArrowRight':
       case 'ArrowDown':
         event.preventDefault();
-        moveFocus(1);
+        moveFocus(event.currentTarget, 1);
         break;
       case 'ArrowLeft':
       case 'ArrowUp':
         event.preventDefault();
-        moveFocus(-1);
+        moveFocus(event.currentTarget, -1);
         break;
       case 'Home':
         event.preventDefault();
-        moveToEdge('first');
+        moveToEdge(event.currentTarget, 'first');
         break;
       case 'End':
         event.preventDefault();
-        moveToEdge('last');
+        moveToEdge(event.currentTarget, 'last');
         break;
       default:
         break;
@@ -116,7 +125,7 @@ export default function Tabs<T extends string = string>({
 
   return (
     <div className={theme.root}>
-      <div ref={listRef} role="tablist" aria-label={ariaLabel} className={theme.list} onKeyDown={handleKeyDown}>
+      <div role="tablist" aria-label={ariaLabel} className={theme.list} onKeyDown={handleKeyDown}>
         {items.map((item) => {
           const isActive = item.value === currentValue;
 

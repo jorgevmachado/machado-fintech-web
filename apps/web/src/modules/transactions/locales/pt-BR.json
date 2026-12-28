@@ -285,6 +285,80 @@
         "mark_pending": "Marcar \"{{name}}\" como pendente",
         "mark_settled": "Marcar \"{{name}}\" como efetivada"
       }
+    },
+    "dashboard": {
+      "badge": "Dashboard",
+      "subtitle": "Visão geral do mês selecionado",
+      "loading": "Carregando o dashboard do mês",
+      "previous_month": "Mês anterior",
+      "next_month": "Próximo mês",
+      "truncated": "Este mês chegou ao limite do extrato: os indicadores consideram as primeiras entradas do mês.",
+      "error": {
+        "title": "Não foi possível carregar o mês.",
+        "retry": "Tentar de novo"
+      },
+      "summary": {
+        "section_label": "Indicadores do mês",
+        "expected_result": "Resultado previsto",
+        "expected_result_hint": "entradas menos saídas, pendentes e efetivadas",
+        "settled_result": "Resultado efetivado",
+        "inflow": "Entradas",
+        "outflow": "Saídas",
+        "expected_in_month": "previsto no mês",
+        "settled": "Efetivado",
+        "settled_meter": "{{title}} efetivadas",
+        "settlement": "Efetivação",
+        "settlement_progress": "Progresso de efetivação",
+        "of": "de",
+        "settled_count_hint": "transações efetivadas"
+      },
+      "category_chart": {
+        "title": "Gastos por categoria",
+        "description": "Saídas do mês, pendentes e efetivadas",
+        "empty": "Nenhum gasto neste mês"
+      },
+      "account_chart": {
+        "title": "Saídas por conta",
+        "description": "De onde sai o dinheiro do mês",
+        "empty": "Nenhuma saída neste mês"
+      },
+      "chart": {
+        "total": "Total",
+        "others": "Outras",
+        "unclassified": "Sem classificação"
+      },
+      "pending": {
+        "title": "Pendências",
+        "description": "O que ainda não foi efetivado neste mês",
+        "overdue": "Atrasadas",
+        "upcoming": "Próximas",
+        "empty_overdue": "Nenhuma pendência atrasada",
+        "empty_upcoming": "Nenhuma pendência próxima",
+        "more": "e mais {{remaining}}"
+      },
+      "onboarding": {
+        "title": "Primeiros passos",
+        "subtitle": "Complete a base para acompanhar o seu mês.",
+        "progress": "{{done}} de {{total}}",
+        "done": "feito",
+        "step_account_title": "Cadastrar a primeira conta",
+        "step_account_desc": "Onde o dinheiro entra e sai.",
+        "step_category_title": "Aplicar as categorias padrão",
+        "step_category_desc": "Para saber para onde vão os gastos.",
+        "step_transaction_title": "Registrar a primeira transação",
+        "step_transaction_desc": "O primeiro lançamento deste mês."
+      },
+      "shortcuts": {
+        "title": "Atalhos",
+        "statement": "Extrato mensal",
+        "statement_desc": "Lançamentos do mês, com filtros",
+        "category": "Categorias",
+        "category_desc": "Organize para onde vai o dinheiro",
+        "card": "Cartão de crédito",
+        "card_desc": "Faturas e limites",
+        "receipt": "Recibos",
+        "receipt_desc": "Leitura e regras de recibos"
+      }
     }
   }
 }

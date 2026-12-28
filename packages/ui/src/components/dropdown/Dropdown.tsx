@@ -43,7 +43,6 @@ const Dropdown = (props: DropdownProps) => {
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
 
   const [open, setOpen] = useState(false);
 
@@ -110,10 +109,13 @@ const Dropdown = (props: DropdownProps) => {
     [setDropdownOpen],
   );
 
-  const focusItem = useCallback((direction: 1 | -1) => {
-    const items = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR) ?? [],
-    );
+  /**
+   * O menu é recebido por parâmetro, e não lido do `menuRef`: o handler de
+   * teclado só roda com o menu montado, então o `event.currentTarget` é sempre
+   * o nó certo. Ler o ref exigia um `?? []` que nunca dispara.
+   */
+  const focusItem = useCallback((menu: HTMLDivElement, direction: 1 | -1) => {
+    const items = Array.from(menu.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR));
 
     if (items.length === 0) {
       return;
@@ -127,10 +129,8 @@ const Dropdown = (props: DropdownProps) => {
     items[nextIndex]?.focus();
   }, []);
 
-  const focusEdge = useCallback((edge: 'first' | 'last') => {
-    const items = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR) ?? [],
-    );
+  const focusEdge = useCallback((menu: HTMLDivElement, edge: 'first' | 'last') => {
+    const items = Array.from(menu.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR));
 
     const target = edge === 'first' ? items[0] : items[items.length - 1];
     target?.focus();
@@ -151,18 +151,21 @@ const Dropdown = (props: DropdownProps) => {
     return () => document.removeEventListener('mousedown', handleOutsidePointer);
   }, [open, setDropdownOpen]);
 
-  useEffect(() => {
-    if (!open) {
+  /**
+   * O foco entra no item já selecionado (ou no primeiro) assim que o menu
+   * monta. Como o menu só existe enquanto aberto, o ref callback substitui o
+   * efeito que dependia de `open` — e dispensa o `menuRef` que só servia a ele.
+   */
+  const handleMenuRef = useCallback((node: HTMLDivElement | null) => {
+    if (!node) {
       return;
     }
 
-    const items = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR) ?? [],
-    );
+    const selected = node.querySelector<HTMLButtonElement>(`${ITEM_SELECTOR}[aria-checked="true"]`);
+    const first = node.querySelector<HTMLButtonElement>(ITEM_SELECTOR);
 
-    const selected = items.find((item) => item.getAttribute('aria-checked') === 'true');
-    (selected ?? items[0])?.focus();
-  }, [open]);
+    (selected ?? first)?.focus();
+  }, []);
 
   const handleTriggerKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -194,19 +197,19 @@ const Dropdown = (props: DropdownProps) => {
       switch (event.key) {
         case 'ArrowDown':
           event.preventDefault();
-          focusItem(1);
+          focusItem(event.currentTarget, 1);
           break;
         case 'ArrowUp':
           event.preventDefault();
-          focusItem(-1);
+          focusItem(event.currentTarget, -1);
           break;
         case 'Home':
           event.preventDefault();
-          focusEdge('first');
+          focusEdge(event.currentTarget, 'first');
           break;
         case 'End':
           event.preventDefault();
-          focusEdge('last');
+          focusEdge(event.currentTarget, 'last');
           break;
         case 'Escape':
           event.preventDefault();
@@ -343,7 +346,7 @@ const Dropdown = (props: DropdownProps) => {
 
       {open && (
         <div
-          ref={menuRef}
+          ref={handleMenuRef}
           id={menuId}
           role="menu"
           aria-labelledby={triggerId}

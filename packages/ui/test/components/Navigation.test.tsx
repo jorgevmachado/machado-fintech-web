@@ -378,6 +378,37 @@ describe('Navigation', () => {
     });
 
 
+    it('should close the drawer when the navbar button is toggled again', () => {
+      // O mesmo botão abre e fecha: sem isso o único caminho de fechamento
+      // seria o overlay ou Escape.
+      renderNavigation();
+
+      const toggle = screen.getByRole('button', {
+        name: 'toggle-navbar',
+      });
+
+      fireEvent.click(toggle);
+      expect(screen.getByTestId('sidebar')).toHaveAttribute('data-mobile-open', 'true');
+
+      fireEvent.click(toggle);
+      expect(screen.getByTestId('sidebar')).toHaveAttribute('data-mobile-open', 'false');
+    });
+
+
+    it('should keep the drawer open when a key other than Escape is pressed', () => {
+      renderNavigation();
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'toggle-navbar',
+        }),
+      );
+      fireEvent.keyDown(document, { key: 'a' });
+
+      expect(screen.getByTestId('sidebar')).toHaveAttribute('data-mobile-open', 'true');
+    });
+
+
     it('should close the drawer when the overlay is clicked', () => {
       renderNavigation();
 

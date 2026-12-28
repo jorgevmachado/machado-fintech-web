@@ -8,7 +8,6 @@ import type { TIcon } from '@fintech/icons';
 import { useAppTranslation } from '@fintech/i18n';
 
 import {
-  DEFAULT_THEME,
   getThemeServerSnapshot,
   getThemeSnapshot,
   persistTheme,
@@ -138,7 +137,9 @@ export default function Navigation({
     getThemeServerSnapshot,
   );
   const [selectedTheme, setSelectedTheme] = useState<ThemeMode | undefined>(undefined);
-  const themeMode = selectedTheme ?? storedTheme ?? variant ?? DEFAULT_THEME;
+  // `variant` é obrigatório, então não há quarto fallback: um `?? DEFAULT_THEME`
+  // aqui seria ramo morto — o default do shell já chega por esta prop.
+  const themeMode = selectedTheme ?? storedTheme ?? variant;
 
   const handleThemeChange = useCallback((nextTheme: ThemeMode) => {
     setSelectedTheme(nextTheme);
