@@ -56,7 +56,12 @@ const categoryFetchList = categoryBffService.fetchList as jest.Mock;
 
 const createdAt = new Date('2026-01-01T00:00:00.000Z');
 
-function entry(overrides: { id: string; categoryName?: string; value?: number }): Statement {
+function entry(overrides: {
+  id: string;
+  categoryName?: string;
+  value?: number;
+  direction?: typeof TransactionDirectionMap.IN | typeof TransactionDirectionMap.OUT;
+}): Statement {
   return Statement.tryCreate({
     id: overrides.id,
     name: 'Mercado',
@@ -64,7 +69,7 @@ function entry(overrides: { id: string; categoryName?: string; value?: number })
     source: StatementSourceMap.TRANSACTION,
     status: TransactionStatusMap.PENDING,
     account: { id: 'account-1', type: 'CHECKING' as const, name: 'Conta corrente', isActive: true, createdAt },
-    direction: TransactionDirectionMap.OUT,
+    direction: overrides.direction ?? TransactionDirectionMap.OUT,
     expected_on: new Date('2026-11-10T00:00:00.000Z'),
     category_name: overrides.categoryName,
   });
@@ -241,8 +246,23 @@ describe('useDashboardSummary', () => {
     );
 
     expect(result.current.summary.outflow).toBe(100);
-    expect(result.current.byCategory.slices).toHaveLength(1);
-    expect(result.current.byAccount.slices).toHaveLength(1);
+    expect(result.current.outflowByCategory.slices).toHaveLength(1);
+    expect(result.current.outflowByAccount.slices).toHaveLength(1);
+  });
+
+  it('derives the inflow chart from the inflows of the same entries', () => {
+    const { result } = renderHook(() =>
+      useDashboardSummary(
+        [
+          entry({ id: 'out', categoryName: 'Mercado', value: 100 }),
+          entry({ id: 'in', value: 900, direction: TransactionDirectionMap.IN }),
+        ],
+        labels,
+      ),
+    );
+
+    expect(result.current.inflowByAccount.total).toBe(900);
+    expect(result.current.outflowByAccount.total).toBe(100);
   });
 
   it('keeps the same object while the entries and labels do not change', () => {
@@ -266,6 +286,6 @@ describe('useDashboardSummary', () => {
     rerender({ translated: { unclassified: 'Unclassified', others: 'Others' } });
 
     expect(result.current).not.toBe(first);
-    expect(result.current.byCategory.slices[0]?.label).toBe('Unclassified');
+    expect(result.current.outflowByCategory.slices[0]?.label).toBe('Unclassified');
   });
 });

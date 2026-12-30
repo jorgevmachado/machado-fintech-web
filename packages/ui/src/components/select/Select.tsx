@@ -1,15 +1,24 @@
 'use client';
 
-import React ,{ useCallback ,useMemo } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { buildInputTheme } from '@fintech/theme';
 
-import { Text } from '../../primitives';
+import { Icon, Text } from '../../primitives';
 
 import type { SelectProps } from './types';
 import { useTranslationResolver } from '../../lang';
 
-const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
+/**
+ * Seleção de uma opção numa lista, no mesmo molde visual do `Input`.
+ *
+ * Não usa `<select>` nativo de propósito: o popup do controle nativo é
+ * desenhado pelo sistema operacional, e nenhum CSS alcança a borda, o raio, as
+ * cores ou o cursor daquela camada — no tema escuro ela aparecia clara e com o
+ * ponteiro padrão, sem correção possível por classe. A lista aqui é DOM nosso,
+ * então tudo isso segue os tokens `--app-*` como o resto do design system.
+ */
+const Select = React.forwardRef<HTMLButtonElement, SelectProps>(({
   size = 'md',
   label,
   value,
@@ -33,9 +42,19 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
   helperClassName,
   containerClassName,
   inputWrapperClassName,
+  name,
   ...props
 }, ref) => {
   const { resolve } = useTranslationResolver();
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const listboxId = useId();
+
+  const isDisabled = disabled || isLoading;
+  const resolvedPlaceholder = isLoading && loadingText ? loadingText : placeholder;
+  const selectedIndex = options.findIndex((option) => option.value === value);
+  const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : undefined;
 
   const wrapperClassName = useMemo(() => {
     const classNamesList = buildInputTheme({
@@ -49,69 +68,265 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
     return classNamesList.filter(Boolean).join(' ');
   }, [disabled, fullWidth, inputWrapperClassName, isInvalid, size, variant]);
 
-  const handleOnChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
-    const { name, value } = event.target;
-    onChange?.(event);
-    onValueChange?.(value, name, event);
-  }, [onChange, onValueChange]);
+  const close = useCallback((restoreFocus = false) => {
+    setIsOpen(false);
+    setActiveIndex(-1);
 
-  const handleOnBlur = useCallback((event: React.FocusEvent<HTMLSelectElement>) => {
-    const { name, value } = event.target;
-    onBlur?.(event);
-    onValueBlur?.(value, name, event);
-  }, [onBlur, onValueBlur]);
+    if (restoreFocus) {
+      // Devolve o foco ao gatilho para quem navega por teclado não se perder.
+      containerRef.current?.querySelector<HTMLButtonElement>('[data-select-trigger]')?.focus();
+    }
+  }, []);
 
-  const resolvedPlaceholder = isLoading && loadingText ? loadingText : placeholder;
+  const selectOption = useCallback((option: { value: string; disabled?: boolean }) => {
+    if (option.disabled) {
+      return;
+    }
+
+    onChange?.({ target: { name, value: option.value } } as React.ChangeEvent<HTMLSelectElement>);
+    onValueChange?.(option.value, name, {
+      target: { name, value: option.value },
+    } as unknown as React.ChangeEvent<HTMLSelectElement>);
+    close(true);
+  }, [close, name, onChange, onValueChange]);
+
+  /**
+   * Fecha a lista ao clicar fora. Não chama `onBlur` daqui: o `<button>` perde
+   * o foco nesse mesmo clique e o `onBlur` do próprio botão já notifica o
+   * consumidor — chamar nos dois lugares disparava o callback duas vezes.
+   */
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+        setActiveIndex(-1);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, [isOpen]);
+
+  const moveActive = useCallback((direction: 1 | -1) => {
+    if (options.length === 0) {
+      return;
+    }
+
+    // Atualização funcional: duas setas no mesmo tick (ou o auto-repeat do
+    // teclado) leriam o `activeIndex` do render anterior e o destaque ficaria
+    // preso na primeira posição.
+    setActiveIndex((previous) => {
+      // Pula as desabilitadas em vez de parar nelas: parar exigiria uma tecla a
+      // mais para atravessar cada opção indisponível.
+      let next = previous;
+      for (let step = 0; step < options.length; step += 1) {
+        next = (next + direction + options.length) % options.length;
+        if (!options[next]?.disabled) {
+          return next;
+        }
+      }
+
+      return previous;
+    });
+  }, [options]);
+
+  const handleTriggerKeyDown = useCallback((event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (isDisabled) {
+      return;
+    }
+
+    switch (event.key) {
+      case 'ArrowDown':
+      case 'ArrowUp': {
+        event.preventDefault();
+        const direction = event.key === 'ArrowDown' ? 1 : -1;
+
+        if (!isOpen) {
+          setIsOpen(true);
+          // Abrir já destaca uma opção: a atual, ou a ponta correspondente à
+          // seta. Sem isso a primeira tecla só abriria a lista.
+          setActiveIndex(
+            selectedIndex >= 0
+              ? selectedIndex
+              : direction === 1 ? -1 : options.length - 1,
+          );
+        } else {
+          moveActive(direction);
+        }
+        break;
+      }
+      case 'Enter':
+      case ' ': {
+        event.preventDefault();
+
+        // Abre destacando o valor atual; com a lista já aberta, confirma o
+        // destaque. `activeIndex` só sai de `selectedIndex` ou de `moveActive`,
+        // ambos dentro do array — o `if` cobre o tipo, não um caso real.
+        if (!isOpen) {
+          setIsOpen(true);
+          setActiveIndex(selectedIndex >= 0 ? selectedIndex : -1);
+          break;
+        }
+
+        const option = activeIndex >= 0 ? options[activeIndex] : undefined;
+        if (option) {
+          selectOption(option);
+        }
+        break;
+      }
+      case 'Escape':
+        if (isOpen) {
+          event.preventDefault();
+          close(true);
+        }
+        break;
+      case 'Home':
+        if (isOpen) {
+          event.preventDefault();
+          setActiveIndex(0);
+        }
+        break;
+      case 'End':
+        if (isOpen) {
+          event.preventDefault();
+          setActiveIndex(options.length - 1);
+        }
+        break;
+      case 'Tab':
+        close();
+        break;
+      default:
+        break;
+    }
+  }, [activeIndex, close, isDisabled, isOpen, moveActive, options, selectOption, selectedIndex]);
+
+  const triggerLabel = selectedOption
+    ? resolve(selectedOption.label)
+    : resolvedPlaceholder ?? '';
+
+  const showPlaceholder = !selectedOption;
 
   return (
     <div className={`${hidden ? 'hidden' : ''}`}>
       <label className="flex flex-col gap-1.5">
-        { label && (
+        {label && (
           <Text
             size="xs"
             color={isInvalid ? 'text-[color:var(--app-negative-strong,#991b1b)]' : 'text-[color:var(--app-text-subtle,#475569)]'}
             weight="semibold"
             tracking="wide"
             className={uppercaseLabel ? 'uppercase' : ''}>
-            { label }
+            {label}
           </Text>
         )}
         <div className={`${fullWidth && 'w-full'} ${containerClassName}`}>
-          <div className={wrapperClassName}>
-            <select
+          <div ref={containerRef} className="relative">
+            {/*
+              O gatilho é um `<button>`: carrega o mesmo wrapper do `Input`, então
+              borda, fundo, raio, foco e o estado desabilitado saem do
+              `buildInputTheme` e não podem divergir dos outros campos.
+            */}
+            <button
               {...props}
               ref={ref}
-              value={value}
-              disabled={disabled || isLoading}
+              type="button"
+              name={name}
+              data-select-trigger="true"
+              disabled={isDisabled}
+              role="combobox"
+              aria-haspopup="listbox"
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? listboxId : undefined}
               aria-invalid={isInvalid || undefined}
               aria-busy={isLoading || undefined}
-              className={`
-                w-full
-                bg-transparent
-                outline-none
-                disabled:cursor-not-allowed
-                ${className ?? ''}
-              `}
-              onBlur={handleOnBlur}
-              onChange={handleOnChange}
+              className={`${wrapperClassName} text-left ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'} ${className ?? ''}`}
+              onClick={() => {
+                // Sem guard de `isDisabled`: o `<button>` já está `disabled`, e
+                // um botão desabilitado não dispara `click`.
+                setIsOpen((previous) => !previous);
+                setActiveIndex(selectedIndex >= 0 ? selectedIndex : -1);
+              }}
+              onKeyDown={handleTriggerKeyDown}
+              onBlur={(event) => {
+                // Só propaga o blur quando o foco realmente sai do componente.
+                if (containerRef.current?.contains(event.relatedTarget as Node)) {
+                  return;
+                }
+                onBlur?.({ target: { name, value } } as unknown as React.FocusEvent<HTMLSelectElement>);
+                onValueBlur?.(value ?? '', name, { target: { name, value } } as unknown as React.ChangeEvent<HTMLSelectElement>);
+              }}
             >
-              {resolvedPlaceholder ? (
-                <option value="" disabled>
-                  {resolvedPlaceholder}
-                </option>
-              ) : null}
+              <span
+                className={`min-w-0 flex-1 truncate text-sm ${
+                  showPlaceholder
+                    ? 'text-[color:var(--app-text-muted,#64748b)]'
+                    : 'text-[color:var(--app-text,#0f172a)]'
+                }`}
+              >
+                {triggerLabel}
+              </span>
+              <span
+                aria-hidden="true"
+                className={`shrink-0 text-[color:var(--app-text-muted,#64748b)] transition-transform ${isOpen ? 'rotate-180' : ''}`}
+              >
+                <Icon icon="chevron-down" className="size-4" />
+              </span>
+            </button>
 
-              {options.map((option) => (
-                <option
-                  key={option.value}
-                  value={option.value}
-                  disabled={option.disabled}
-                >
-                  {resolve(option.label)}
-                </option>
-              ))}
-            </select>
+            {isOpen ? (
+              <ul
+                id={listboxId}
+                role="listbox"
+                aria-label={label ?? name}
+                className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-52 overflow-y-auto rounded-xl border border-[color:var(--app-border,#e2e8f0)] bg-[color:var(--app-surface,#ffffff)] p-1 shadow-lg"
+              >
+                {options.map((option, index) => {
+                  const isSelected = option.value === value;
+                  const isActive = index === activeIndex;
+
+                  return (
+                    <li
+                      key={option.value}
+                      role="option"
+                      aria-selected={isSelected}
+                      aria-disabled={option.disabled || undefined}
+                      onMouseEnter={() => {
+                        if (!option.disabled) setActiveIndex(index);
+                      }}
+                      onMouseDown={(event) => {
+                        // `mousedown` em vez de `click`: o botão perde o foco no
+                        // mousedown e o `blur` fecharia a lista antes do clique.
+                        event.preventDefault();
+                        selectOption(option);
+                      }}
+                      className={[
+                        'flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition',
+                        option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                        isActive && !option.disabled
+                          ? 'bg-[color:var(--app-surface-muted,#f1f5f9)]'
+                          : '',
+                        isSelected
+                          ? 'font-medium text-[color:var(--app-accent,#1d4ed8)]'
+                          : 'text-[color:var(--app-text,#0f172a)]',
+                      ].filter(Boolean).join(' ')}
+                    >
+                      <span className="min-w-0 flex-1 truncate">{resolve(option.label)}</span>
+                      {isSelected ? (
+                        <span aria-hidden="true" className="shrink-0">
+                          <Icon icon="check" className="size-4" />
+                        </span>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
           </div>
+
           {errorMessage ? (
             <p className={ `mt-1 text-xs font-medium text-[color:var(--app-negative-strong,#991b1b)] ${helperClassName}`} role='alert'>
               {resolve(errorMessage)}

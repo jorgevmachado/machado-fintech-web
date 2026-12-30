@@ -32,6 +32,18 @@ import type { TReceiptPersist } from '../receipt/schemas';
 
 const showAlert = jest.fn();
 const openModal = jest.fn();
+
+/**
+ * Escolhe uma opção num `Select`.
+ *
+ * O componente não é mais um `<select>` nativo (a lista é DOM próprio, para
+ * seguir os tokens do tema), então `fireEvent.change` não existe mais: abre-se
+ * a lista pelo gatilho e escolhe-se a opção pelo rótulo visível.
+ */
+function chooseOption(label: string, optionLabel: string) {
+  fireEvent.click(screen.getByLabelText(label));
+  fireEvent.mouseDown(screen.getByRole('option', { name: optionLabel }));
+}
 const closeModal = jest.fn();
 
 jest.mock('@fintech/ui', () => {
@@ -1209,9 +1221,8 @@ describe('ReceiptRulesForm', () => {
     fireEvent.change(pattern, { target: { value: '  BANCO  ' } });
 
     // A instituição é um `Select` controlado fora do `Form`; sem escolher uma,
-    // o submit é recusado — o teste troca a opção pelo próprio campo.
-    const institutionSelect = screen.getByLabelText('receipt.rules.institution.label');
-    fireEvent.change(institutionSelect, { target: { value: 'institution-1' } });
+    // o submit é recusado — o teste escolhe a opção pela lista.
+    chooseOption('receipt.rules.institution.label', 'Banco (BANCO)');
 
     formProps().onSuccess?.({ name: '  Novo  ' });
 
@@ -1366,12 +1377,8 @@ describe('ReceiptFieldRuleForm', () => {
   it('submits a constant rule — only offered for source_institution', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'source_institution' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.strategy.label'), {
-      target: { value: 'constant' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.source_institution');
+    chooseOption('receipt.rules.field_rules.strategy.label', 'receipt.rules.field_rules.strategy.constant');
     fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.constant.label'), {
       target: { value: 'Itaú' },
     });
@@ -1386,12 +1393,8 @@ describe('ReceiptFieldRuleForm', () => {
   it('rejects an empty constant', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'source_institution' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.strategy.label'), {
-      target: { value: 'constant' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.source_institution');
+    chooseOption('receipt.rules.field_rules.strategy.label', 'receipt.rules.field_rules.strategy.constant');
 
     formProps().onSuccess?.({});
 
@@ -1403,8 +1406,7 @@ describe('ReceiptFieldRuleForm', () => {
   it('submits a not_found rule without any other field', () => {
     renderForm();
 
-    const strategy = screen.getByLabelText('receipt.rules.field_rules.strategy.label');
-    fireEvent.change(strategy, { target: { value: 'not_found' } });
+    chooseOption('receipt.rules.field_rules.strategy.label', 'receipt.rules.field_rules.strategy.not_found');
 
     formProps().onSuccess?.({});
 
@@ -1416,9 +1418,7 @@ describe('ReceiptFieldRuleForm', () => {
   it('resets the parser when the new field does not accept the current one', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'paid_amount' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.paid_amount');
     fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.patterns.label'), {
       target: { value: '(?P<value>\\d+)' },
     });
@@ -1515,12 +1515,8 @@ describe('ReceiptFieldRuleForm', () => {
   it('shows the required error on the constant only after a validation attempt', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'source_institution' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.strategy.label'), {
-      target: { value: 'constant' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.source_institution');
+    chooseOption('receipt.rules.field_rules.strategy.label', 'receipt.rules.field_rules.strategy.constant');
 
     act(() => formProps().onSuccess?.({}));
 
@@ -1530,27 +1526,20 @@ describe('ReceiptFieldRuleForm', () => {
   it('resets the strategy when the new field does not offer it', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'source_institution' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.strategy.label'), {
-      target: { value: 'constant' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'fine' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.source_institution');
+    chooseOption('receipt.rules.field_rules.strategy.label', 'receipt.rules.field_rules.strategy.constant');
+    // `payer` só aceita regex/not_found — e `fine` já está em `usedFieldNames`,
+    // então nem aparece na lista de campos disponíveis.
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.payer');
 
-    // `fine` só aceita regex/not_found: a estratégia volta para regex e o campo
-    // de valor constante desaparece.
+    // A estratégia volta para regex e o campo de valor constante desaparece.
     expect(screen.queryByLabelText('receipt.rules.field_rules.constant.label')).toBeNull();
   });
 
   it('keeps the parser when the new field accepts it', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'due_date' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.due_date');
     fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.patterns.label'), {
       target: { value: '(?P<value>\\d+)' },
     });
@@ -1565,15 +1554,9 @@ describe('ReceiptFieldRuleForm', () => {
   it('changes the parser and normalization through the selects', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'due_date' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.parser.label'), {
-      target: { value: 'date_month_name_pt_br' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.normalization.label'), {
-      target: { value: 'ocr_day' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.due_date');
+    chooseOption('receipt.rules.field_rules.parser.label', 'receipt.rules.field_rules.parser.date_month_name_pt_br');
+    chooseOption('receipt.rules.field_rules.normalization.label', 'receipt.rules.field_rules.normalization.ocr_day');
     fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.patterns.label'), {
       target: { value: '(?P<value>\\d+)' },
     });
@@ -1591,9 +1574,7 @@ describe('ReceiptFieldRuleForm', () => {
   it('shows the fallback hint for a field that has one', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'effective_payer' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.effective_payer');
 
     expect(screen.getByText('receipt.rules.field_rules.fallback.payer')).toBeTruthy();
   });
@@ -1601,12 +1582,8 @@ describe('ReceiptFieldRuleForm', () => {
   it('rejects a source rule without the identified value', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'source_institution' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.strategy.label'), {
-      target: { value: 'source' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.source_institution');
+    chooseOption('receipt.rules.field_rules.strategy.label', 'receipt.rules.field_rules.strategy.source');
 
     act(() => formProps().onSuccess?.({}));
 
@@ -1621,12 +1598,8 @@ describe('ReceiptFieldRuleForm', () => {
   it('submits a source rule with the extraction and the mappings', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'source_institution' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.strategy.label'), {
-      target: { value: 'source' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.source_institution');
+    chooseOption('receipt.rules.field_rules.strategy.label', 'receipt.rules.field_rules.strategy.source');
     fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.identified_value.label'), {
       target: { value: 'Itaú' },
     });
@@ -1652,12 +1625,8 @@ describe('ReceiptFieldRuleForm', () => {
   it('drops the extraction when no pattern is typed', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'source_institution' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.strategy.label'), {
-      target: { value: 'source' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.source_institution');
+    chooseOption('receipt.rules.field_rules.strategy.label', 'receipt.rules.field_rules.strategy.source');
     fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.identified_value.label'), {
       target: { value: 'Itaú' },
     });
@@ -1672,12 +1641,8 @@ describe('ReceiptFieldRuleForm', () => {
   it('keeps only the complete pairs of a source rule', () => {
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.field_name.label'), {
-      target: { value: 'source_institution' },
-    });
-    fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.strategy.label'), {
-      target: { value: 'source' },
-    });
+    chooseOption('receipt.rules.field_rules.field_name.label', 'receipt.rules.field.source_institution');
+    chooseOption('receipt.rules.field_rules.strategy.label', 'receipt.rules.field_rules.strategy.source');
     fireEvent.change(screen.getByLabelText('receipt.rules.field_rules.identified_value.label'), {
       target: { value: 'Itaú' },
     });

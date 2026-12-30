@@ -322,6 +322,11 @@
         "description": "De onde sai o dinheiro do mês",
         "empty": "Nenhuma saída neste mês"
       },
+      "inflow_account_chart": {
+        "title": "Entradas por conta",
+        "description": "Para onde entra o dinheiro do mês",
+        "empty": "Nenhuma entrada neste mês"
+      },
       "chart": {
         "total": "Total",
         "others": "Outras",

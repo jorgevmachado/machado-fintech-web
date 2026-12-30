@@ -147,7 +147,7 @@ describe('<MonthDashboardPage />', () => {
     expect(nextMonth).toHaveBeenCalledTimes(1);
   });
 
-  it('renders the summary indicators and the two charts for the month', () => {
+  it('renders the summary indicators and the three charts for the month', () => {
     statementState = {
       ...statementState,
       entries: [
@@ -159,14 +159,42 @@ describe('<MonthDashboardPage />', () => {
     render(<MonthDashboardPage />);
 
     expect(screen.getByLabelText('transactions.dashboard.summary.section_label')).toBeInTheDocument();
-    expect(screen.getAllByTestId('donut')).toHaveLength(2);
+    expect(screen.getAllByTestId('donut')).toHaveLength(3);
   });
 
-  it('shows the empty text inside each chart when there is no outflow', () => {
+  it('shows the empty text inside each chart when the month has no entries at all', () => {
     render(<MonthDashboardPage />);
 
     expect(screen.getByText('transactions.dashboard.category_chart.empty')).toBeInTheDocument();
     expect(screen.getByText('transactions.dashboard.account_chart.empty')).toBeInTheDocument();
+    expect(screen.getByText('transactions.dashboard.inflow_account_chart.empty')).toBeInTheDocument();
+  });
+
+  it('fills the inflow chart and empties only the outflow ones on a month of inflows', () => {
+    statementState = {
+      ...statementState,
+      entries: [entry({ id: 'in', name: 'Salário', value: 1000, direction: TransactionDirectionMap.IN })],
+    };
+
+    render(<MonthDashboardPage />);
+
+    const donuts = screen.getAllByTestId('donut');
+    expect(donuts.map((donut) => donut.getAttribute('data-count'))).toEqual(['0', '0', '1']);
+    expect(screen.queryByText('transactions.dashboard.inflow_account_chart.empty')).not.toBeInTheDocument();
+    expect(screen.getByText('transactions.dashboard.account_chart.empty')).toBeInTheDocument();
+  });
+
+  it('fills both outflow charts and empties the inflow one on a month of outflows', () => {
+    statementState = {
+      ...statementState,
+      entries: [entry({ id: 'out', name: 'Mercado', value: 200, categoryName: 'Alimentação' })],
+    };
+
+    render(<MonthDashboardPage />);
+
+    const donuts = screen.getAllByTestId('donut');
+    expect(donuts.map((donut) => donut.getAttribute('data-count'))).toEqual(['1', '1', '0']);
+    expect(screen.getByText('transactions.dashboard.inflow_account_chart.empty')).toBeInTheDocument();
   });
 
   it('shows the onboarding guide when the base registration is incomplete', () => {

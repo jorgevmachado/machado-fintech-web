@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import {
   TransactionDirectionMap,
   TransactionStatusMap,
+  type TransactionDirectionEnum,
 } from '@/src/modules/transactions/transaction/enum';
 
 import type { Statement } from '../../statement/schemas';
@@ -38,20 +39,20 @@ export type PendingGroup = {
   remaining: number;
 };
 
-/** Dimensão pela qual um gráfico de saídas agrupa. */
-export type OutflowBreakdownDimension = 'category' | 'account';
+/** Dimensão pela qual um gráfico de fluxo agrupa. */
+export type BreakdownDimension = 'category' | 'account';
 
 /**
- * Fatia do gráfico de saídas. Não carrega percentual: o `DonutChart` deriva a
- * fração do próprio total, então um `share` aqui seria um campo que ninguém lê
- * e que poderia divergir do desenhado.
+ * Fatias de um gráfico de fluxo, mais o total da direção agrupada.
+ *
+ * Não há percentual em cada fatia: o `DonutChart` deriva a fração do próprio
+ * total, então um `share` aqui seria um campo que ninguém lê e que poderia
+ * divergir do desenhado.
  */
-export type OutflowSlice = DonutChartDatum;
-
-export type OutflowBreakdown = {
-  slices: OutflowSlice[];
-  /** Saídas do mês não canceladas; é o total mostrado no centro do gráfico. */
-  totalOutflow: number;
+export type FlowBreakdown = {
+  slices: DonutChartDatum[];
+  /** Total da direção do gráfico (entradas ou saídas, sem canceladas); vai no centro do donut. */
+  total: number;
 };
 
 function pad(value: number): string {
@@ -163,36 +164,41 @@ export function shareOf(part: number, whole: number): number {
 
 function breakdownLabel(
   entry: Statement,
-  dimension: OutflowBreakdownDimension,
+  dimension: BreakdownDimension,
   unclassifiedLabel: string,
 ): string {
   return dimension === 'account' ? entry.account.name : (entry.category_name ?? unclassifiedLabel);
 }
 
 /**
- * Saídas não canceladas agrupadas por categoria (entradas sem categoria somam sob
- * o rótulo de "sem classificação") ou por conta. Os grupos vêm por total
- * decrescente (depois rótulo); os primeiros `limit` são nomeados e o resto dobra
- * numa única fatia `Outras`, sempre por último, para o gráfico nunca passar de
- * `limit + 1` fatias.
+ * Entradas de uma direção (`IN` ou `OUT`), não canceladas, agrupadas por
+ * categoria (sem categoria soma sob o rótulo de "sem classificação") ou por
+ * conta. Os grupos vêm por total decrescente (depois rótulo); os primeiros
+ * `limit` são nomeados e o resto dobra numa única fatia `Outras`, sempre por
+ * último, para o gráfico nunca passar de `limit + 1` fatias.
+ *
+ * `direction` é parâmetro em vez de uma função por direção: entradas e saídas
+ * seguem exatamente a mesma regra de agrupamento, e duplicá-la faria as duas
+ * versões divergirem na primeira correção.
  */
-export function breakdownOutflow(
+export function breakdownFlow(
   entries: Statement[],
-  dimension: OutflowBreakdownDimension,
+  direction: TransactionDirectionEnum,
+  dimension: BreakdownDimension,
   limit: number,
   unclassifiedLabel: string,
   othersLabel: string,
-): OutflowBreakdown {
+): FlowBreakdown {
   const totals = new Map<string, number>();
-  let totalOutflow = 0;
+  let total = 0;
 
   for (const entry of entries) {
-    if (entry.direction !== TransactionDirectionMap.OUT) continue;
+    if (entry.direction !== direction) continue;
     if (entry.status === TransactionStatusMap.CANCELED) continue;
 
     const label = breakdownLabel(entry, dimension, unclassifiedLabel);
     totals.set(label, (totals.get(label) ?? 0) + entry.value);
-    totalOutflow += entry.value;
+    total += entry.value;
   }
 
   const groups = [...totals.entries()].sort(
@@ -200,13 +206,13 @@ export function breakdownOutflow(
       rightTotal - leftTotal || leftLabel.localeCompare(rightLabel, 'pt-BR'),
   );
 
-  const slices: OutflowSlice[] = groups.slice(0, limit).map(([label, total]) => ({
+  const slices: DonutChartDatum[] = groups.slice(0, limit).map(([label, groupTotal]) => ({
     id: label,
     label,
-    value: total,
+    value: groupTotal,
   }));
 
-  const othersTotal = groups.slice(limit).reduce((sum, [, total]) => sum + total, 0);
+  const othersTotal = groups.slice(limit).reduce((sum, [, groupTotal]) => sum + groupTotal, 0);
   if (othersTotal > 0) {
     slices.push({
       id: '__others__',
@@ -216,14 +222,51 @@ export function breakdownOutflow(
     });
   }
 
-  return { slices, totalOutflow };
+  return { slices, total };
+}
+
+/** Saídas não canceladas agrupadas por categoria ou conta. Ver `breakdownFlow`. */
+export function breakdownOutflow(
+  entries: Statement[],
+  dimension: BreakdownDimension,
+  limit: number,
+  unclassifiedLabel: string,
+  othersLabel: string,
+): FlowBreakdown {
+  return breakdownFlow(
+    entries,
+    TransactionDirectionMap.OUT,
+    dimension,
+    limit,
+    unclassifiedLabel,
+    othersLabel,
+  );
+}
+
+/** Entradas não canceladas agrupadas por categoria ou conta. Ver `breakdownFlow`. */
+export function breakdownInflow(
+  entries: Statement[],
+  dimension: BreakdownDimension,
+  limit: number,
+  unclassifiedLabel: string,
+  othersLabel: string,
+): FlowBreakdown {
+  return breakdownFlow(
+    entries,
+    TransactionDirectionMap.IN,
+    dimension,
+    limit,
+    unclassifiedLabel,
+    othersLabel,
+  );
 }
 
 export type DashboardSummary = {
   summary: MonthSummary;
   pending: { overdue: PendingGroup; upcoming: PendingGroup };
-  byCategory: OutflowBreakdown;
-  byAccount: OutflowBreakdown;
+  outflowByCategory: FlowBreakdown;
+  outflowByAccount: FlowBreakdown;
+  inflowByAccount: FlowBreakdown;
 };
 
 /**
@@ -245,7 +288,8 @@ export function useDashboardSummary(
   return useMemo(() => ({
     summary: summarizeMonth(entries),
     pending: splitPending(entries, today),
-    byCategory: breakdownOutflow(entries, 'category', DASHBOARD_BREAKDOWN_LIMIT, unclassified, others),
-    byAccount: breakdownOutflow(entries, 'account', DASHBOARD_BREAKDOWN_LIMIT, unclassified, others),
+    outflowByCategory: breakdownOutflow(entries, 'category', DASHBOARD_BREAKDOWN_LIMIT, unclassified, others),
+    outflowByAccount: breakdownOutflow(entries, 'account', DASHBOARD_BREAKDOWN_LIMIT, unclassified, others),
+    inflowByAccount: breakdownInflow(entries, 'account', DASHBOARD_BREAKDOWN_LIMIT, unclassified, others),
   }), [entries, unclassified, others, today]);
 }

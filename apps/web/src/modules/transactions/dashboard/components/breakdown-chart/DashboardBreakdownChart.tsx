@@ -1,17 +1,16 @@
 'use client';
-import { DonutChart, Icon } from '@fintech/ui';
+import { DonutChart, Icon, type DonutChartDatum } from '@fintech/ui';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/card';
 
 import { formatCurrency } from '../../../statement/components/transaction-amount/TransactionAmount';
 
-import type { OutflowSlice } from '../../hooks/use-dashboard-summary';
-
 export type DashboardBreakdownChartProps = {
   title: string;
   description: string;
-  slices: OutflowSlice[];
-  totalOutflow: number;
+  slices: DonutChartDatum[];
+  /** Total da direção do gráfico, mostrado no centro do donut. */
+  total: number;
   emptyText: string;
   centerLabel: string;
   icon: string;
@@ -27,7 +26,7 @@ export default function DashboardBreakdownChart({
   title,
   description,
   slices,
-  totalOutflow,
+  total,
   emptyText,
   centerLabel,
   icon,
@@ -55,7 +54,7 @@ export default function DashboardBreakdownChart({
           centerLabel={centerLabel}
           emptyText={emptyText}
           valueFormatter={(value) => formatCurrency(value, locale)}
-          totalLabel={formatCurrency(totalOutflow, locale)}
+          totalLabel={formatCurrency(total, locale)}
         />
       </CardContent>
     </Card>

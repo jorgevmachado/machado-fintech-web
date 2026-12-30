@@ -19,12 +19,14 @@ import { useDashboardSummary } from '../hooks/use-dashboard-summary';
 const PANEL_MIN_HEIGHT = 'min-h-96';
 
 /**
- * Grade de largura total dos painéis do mês: os dois gráficos lado a lado a partir
- * de `xl`, e uma terceira coluna para as pendências em telas bem largas.
+ * Grade de largura total dos painéis do mês. Em `xl` fica 2x2 (dois gráficos por
+ * linha); em `2xl` os três donuts cabem numa linha e as pendências ocupam a de
+ * baixo. Os donuts não vão a quatro colunas iguais porque, a 25% de largura, o
+ * `@container` do painel cai abaixo de `@md` e o anel empilha sobre a legenda.
  */
 const PANELS_GRID = 'grid gap-6 xl:grid-cols-12';
 const DONUT_PANEL = 'xl:col-span-6 2xl:col-span-4';
-const PENDING_PANEL = 'xl:col-span-12 2xl:col-span-4';
+const PENDING_PANEL = 'xl:col-span-6 2xl:col-span-12';
 
 function SkeletonBlock({ className }: { className: string }) {
   return (
@@ -49,6 +51,7 @@ function DashboardSkeleton({ label }: { label: string }) {
       <div className={PANELS_GRID}>
         <SkeletonBlock className={cn([PANEL_MIN_HEIGHT, DONUT_PANEL])} />
         <SkeletonBlock className={cn([PANEL_MIN_HEIGHT, DONUT_PANEL])} />
+        <SkeletonBlock className={cn([PANEL_MIN_HEIGHT, DONUT_PANEL])} />
         <SkeletonBlock className={cn([PANEL_MIN_HEIGHT, PENDING_PANEL])} />
       </div>
     </div>
@@ -66,7 +69,7 @@ export default function MonthDashboardPage() {
   const { entries, isLoading, error, refresh } = useStatement(filters);
   const onboarding = useDashboardOnboarding();
 
-  const { summary, pending, byCategory, byAccount } = useDashboardSummary(entries, {
+  const { summary, pending, outflowByCategory, outflowByAccount, inflowByAccount } = useDashboardSummary(entries, {
     unclassified: resolve('transactions.dashboard.chart.unclassified'),
     others: resolve('transactions.dashboard.chart.others'),
   });
@@ -101,8 +104,8 @@ export default function MonthDashboardPage() {
             <DashboardBreakdownChart
               title={resolve('transactions.dashboard.category_chart.title')}
               description={resolve('transactions.dashboard.category_chart.description')}
-              slices={byCategory.slices}
-              totalOutflow={byCategory.totalOutflow}
+              slices={outflowByCategory.slices}
+              total={outflowByCategory.total}
               emptyText={resolve('transactions.dashboard.category_chart.empty')}
               centerLabel={resolve('transactions.dashboard.chart.total')}
               icon="chart-line"
@@ -113,11 +116,23 @@ export default function MonthDashboardPage() {
             <DashboardBreakdownChart
               title={resolve('transactions.dashboard.account_chart.title')}
               description={resolve('transactions.dashboard.account_chart.description')}
-              slices={byAccount.slices}
-              totalOutflow={byAccount.totalOutflow}
+              slices={outflowByAccount.slices}
+              total={outflowByAccount.total}
               emptyText={resolve('transactions.dashboard.account_chart.empty')}
               centerLabel={resolve('transactions.dashboard.chart.total')}
               icon="landmark"
+              locale={locale}
+            />
+          </div>
+          <div className={cn([PANEL_MIN_HEIGHT, DONUT_PANEL])}>
+            <DashboardBreakdownChart
+              title={resolve('transactions.dashboard.inflow_account_chart.title')}
+              description={resolve('transactions.dashboard.inflow_account_chart.description')}
+              slices={inflowByAccount.slices}
+              total={inflowByAccount.total}
+              emptyText={resolve('transactions.dashboard.inflow_account_chart.empty')}
+              centerLabel={resolve('transactions.dashboard.chart.total')}
+              icon="hand-holding"
               locale={locale}
             />
           </div>

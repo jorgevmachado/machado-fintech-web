@@ -6,14 +6,15 @@ export type {
 } from './use-dashboard-onboarding';
 export { default as useDashboardOnboarding } from './use-dashboard-onboarding';
 export type {
+  BreakdownDimension,
   DashboardSummary,
+  FlowBreakdown,
   MonthSummary,
-  OutflowBreakdown,
-  OutflowBreakdownDimension,
-  OutflowSlice,
   PendingGroup,
 } from './use-dashboard-summary';
 export {
+  breakdownFlow,
+  breakdownInflow,
   breakdownOutflow,
   DASHBOARD_BREAKDOWN_LIMIT,
   DASHBOARD_PENDING_LIMIT,

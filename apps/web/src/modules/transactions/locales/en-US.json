@@ -319,8 +319,13 @@
       },
       "account_chart": {
         "title": "Outflows by account",
-        "description": "Where the money of the month comes from",
+        "description": "Where the money of the month goes",
         "empty": "No outflows this month"
+      },
+      "inflow_account_chart": {
+        "title": "Inflows by account",
+        "description": "Where the money of the month comes from",
+        "empty": "No inflows this month"
       },
       "chart": {
         "total": "Total",

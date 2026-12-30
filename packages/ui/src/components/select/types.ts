@@ -1,11 +1,27 @@
-import { ChangeEvent ,SelectHTMLAttributes } from 'react';
-import type { BaseInputOptions ,BaseInputProps } from '../../types';
+import type { ButtonHTMLAttributes, ChangeEvent, FocusEvent, MouseEvent } from 'react';
+import type { BaseInputOptions, BaseInputProps } from '../../types';
 
+/**
+ * Evento sintético de "mudou a seleção".
+ *
+ * O componente não renderiza um `<select>` nativo — a lista é DOM próprio, para
+ * que borda, cores e cursor sigam os tokens do tema em vez do chrome do sistema
+ * operacional. O evento continua sendo exposto no formato de um
+ * `ChangeEvent<HTMLSelectElement>` para que os consumidores não precisem mudar.
+ */
+export type SelectChangeEvent = ChangeEvent<HTMLSelectElement>;
 
-export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size' | 'value'> & Omit<BaseInputProps, 'onClear' | 'trailingIcon' | 'switchLanguage' | 'clearButtonAriaLabel'> & {
-  value?: string;
-  options: ReadonlyArray<BaseInputOptions>;
-  placeholder?: string;
-  onValueBlur?: (value: string, name: string, event: ChangeEvent<HTMLSelectElement>) => void;
-  onValueChange?: (value: string, name: string, event: ChangeEvent<HTMLSelectElement>) => void;
-};
+export type SelectProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'size' | 'value' | 'onChange' | 'onBlur' | 'name'> &
+  Omit<BaseInputProps, 'onClear' | 'trailingIcon' | 'switchLanguage' | 'clearButtonAriaLabel'> & {
+    name: string;
+    value?: string;
+    options: ReadonlyArray<BaseInputOptions>;
+    placeholder?: string;
+    onChange?: (event: SelectChangeEvent) => void;
+    onBlur?: (event: FocusEvent<HTMLSelectElement>) => void;
+    onValueBlur?: (value: string, name: string, event: SelectChangeEvent) => void;
+    onValueChange?: (value: string, name: string, event: SelectChangeEvent) => void;
+  };
+
+/** `MouseEvent` é reexportado para o consumidor que tipa handlers da lista. */
+export type SelectItemMouseEvent = MouseEvent<HTMLLIElement>;
