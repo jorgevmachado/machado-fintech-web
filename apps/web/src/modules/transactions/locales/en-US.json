@@ -295,23 +295,28 @@
     },
     "dashboard": {
       "badge": "Dashboard",
-      "subtitle": "Overview of the selected month",
-      "loading": "Loading the month dashboard",
-      "previous_month": "Previous month",
-      "next_month": "Next month",
+      "subtitle": "Overview of the selected period",
+      "loading": "Loading the dashboard",
+      "previous_month": "Previous period",
+      "next_month": "Next period",
+      "mode": {
+        "label": "Dashboard period",
+        "year": "Yearly",
+        "month": "Monthly"
+      },
       "truncated": "This month reached the statement limit: the indicators consider the first entries of the month.",
       "error": {
-        "title": "Could not load the month.",
+        "title": "Could not load the period.",
         "retry": "Try again"
       },
       "summary": {
-        "section_label": "Month indicators",
+        "section_label": "Period indicators",
         "expected_result": "Expected result",
         "expected_result_hint": "inflows minus outflows, pending and settled",
         "settled_result": "Settled result",
         "inflow": "Inflows",
         "outflow": "Outflows",
-        "expected_in_month": "expected this month",
+        "expected_in_month": "expected this period",
         "settled": "Settled",
         "settled_meter": "{{title}} settled",
         "settlement": "Settlement",
@@ -321,18 +326,18 @@
       },
       "category_chart": {
         "title": "Spending by category",
-        "description": "Outflows of the month, pending and settled",
-        "empty": "No spending this month"
+        "description": "Outflows of the period, pending and settled",
+        "empty": "No spending this period"
       },
       "account_chart": {
         "title": "Outflows by account",
-        "description": "Where the money of the month goes",
-        "empty": "No outflows this month"
+        "description": "Where the money of the period goes",
+        "empty": "No outflows this period"
       },
       "inflow_account_chart": {
         "title": "Inflows by account",
-        "description": "Where the money of the month comes from",
-        "empty": "No inflows this month"
+        "description": "Where the money of the period comes from",
+        "empty": "No inflows this period"
       },
       "chart": {
         "total": "Total",
@@ -341,7 +346,7 @@
       },
       "pending": {
         "title": "Pending",
-        "description": "What has not been settled this month",
+        "description": "What has not been settled this period",
         "overdue": "Overdue",
         "upcoming": "Upcoming",
         "empty_overdue": "No overdue entries",
@@ -350,7 +355,7 @@
       },
       "onboarding": {
         "title": "Getting started",
-        "subtitle": "Complete the basics to follow your month.",
+        "subtitle": "Complete the basics to follow your period.",
         "progress": "{{done}} of {{total}}",
         "done": "done",
         "step_account_title": "Register the first account",

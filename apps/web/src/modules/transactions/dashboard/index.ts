@@ -1,9 +1,10 @@
 export * from './components';
 export type {
   BreakdownDimension,
-  DashboardMonth,
+  DashboardMode,
   DashboardOnboarding as DashboardOnboardingState,
   DashboardOnboardingStatus,
+  DashboardPeriod,
   DashboardSummary as DashboardSummaryData,
   FlowBreakdown,
   MonthSummary,
@@ -20,8 +21,8 @@ export {
   summarizeMonth,
   toDateOnly,
   todayDateOnly,
-  useDashboardMonth,
   useDashboardOnboarding,
+  useDashboardPeriod,
   useDashboardSummary,
 } from './hooks';
 export * from './pages';

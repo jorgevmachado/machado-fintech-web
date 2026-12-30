@@ -7,10 +7,23 @@ import MonthDashboardPage from '../pages/MonthDashboardPage';
 
 import type { ReactNode } from 'react';
 
-const previousMonth = jest.fn();
-const nextMonth = jest.fn();
+const previousPeriod = jest.fn();
+const nextPeriod = jest.fn();
 const setPeriod = jest.fn();
+const setMode = jest.fn();
 const refresh = jest.fn();
+
+/** Estado que o mock do hook do período devolve; os testes trocam o modo por aqui. */
+let periodState = {
+  mode: 'year' as 'year' | 'month',
+  setMode,
+  periodLabel: '2026',
+  period: { year: 2026, month: 11 },
+  filters: { start_date: '2026-01-01', end_date: '2026-12-31' },
+  previousPeriod,
+  nextPeriod,
+  setPeriod,
+};
 
 let statementState = {
   entries: [] as Statement[],
@@ -59,16 +72,9 @@ jest.mock('@fintech/ui', () => {
   };
 });
 
-jest.mock('../hooks/use-dashboard-month', () => ({
+jest.mock('../hooks/use-dashboard-period', () => ({
   __esModule: true,
-  default: () => ({
-    monthLabel: 'novembro de 2026',
-    period: { year: 2026, month: 11 },
-    filters: { start_date: '2026-11-01', end_date: '2026-11-30' },
-    previousMonth,
-    nextMonth,
-    setPeriod,
-  }),
+  default: () => periodState,
 }));
 
 jest.mock('../../statement/hooks/use-statement', () => ({
@@ -108,6 +114,16 @@ beforeEach(() => {
   jest.clearAllMocks();
   statementState = { entries: [], isLoading: false, error: null, refresh };
   onboardingState = { status: 'unavailable', hasAccounts: false, hasActiveCategories: false };
+  periodState = {
+    mode: 'year',
+    setMode,
+    periodLabel: '2026',
+    period: { year: 2026, month: 11 },
+    filters: { start_date: '2026-01-01', end_date: '2026-12-31' },
+    previousPeriod,
+    nextPeriod,
+    setPeriod,
+  };
 });
 
 describe('<MonthDashboardPage />', () => {
@@ -132,35 +148,96 @@ describe('<MonthDashboardPage />', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  it('renders the month header with the translated month label and both month buttons', () => {
+  it('renders the header with the period label and both period buttons', () => {
     render(<MonthDashboardPage />);
 
-    expect(screen.getByText('novembro de 2026')).toBeInTheDocument();
+    // O título é o rótulo do período; "2026" também aparece nas datas das
+    // pendências, então a asserção vai pelo heading.
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('2026');
     expect(screen.getByLabelText('transactions.dashboard.previous_month')).toBeInTheDocument();
     expect(screen.getByLabelText('transactions.dashboard.next_month')).toBeInTheDocument();
   });
 
-  it('moves the month when the header buttons are used', () => {
+  it('offers the yearly and monthly modes, marking the yearly one as the current', () => {
+    render(<MonthDashboardPage />);
+
+    const group = screen.getByRole('group', { name: 'transactions.dashboard.mode.label' });
+    const yearly = screen.getByRole('button', { name: 'transactions.dashboard.mode.year' });
+    const monthly = screen.getByRole('button', { name: 'transactions.dashboard.mode.month' });
+
+    expect(group).toContainElement(yearly);
+    expect(group).toContainElement(monthly);
+    expect(yearly).toHaveAttribute('aria-pressed', 'true');
+    expect(monthly).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('marks the monthly mode as the current one when the hook reports it', () => {
+    periodState = { ...periodState, mode: 'month', periodLabel: 'novembro de 2026' };
+
+    render(<MonthDashboardPage />);
+
+    expect(screen.getByRole('button', { name: 'transactions.dashboard.mode.year' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(screen.getByRole('button', { name: 'transactions.dashboard.mode.month' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText('novembro de 2026')).toBeInTheDocument();
+  });
+
+  it('asks for the chosen mode when a mode button is pressed', () => {
+    render(<MonthDashboardPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'transactions.dashboard.mode.month' }));
+
+    expect(setMode).toHaveBeenCalledWith('month');
+  });
+
+  it('hides the month select in the yearly mode and shows it in the monthly one', () => {
+    const { rerender } = render(<MonthDashboardPage />);
+
+    expect(screen.queryByRole('combobox', { name: 'transactions.period.month_label' })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'transactions.period.year_label' })).toBeInTheDocument();
+
+    periodState = { ...periodState, mode: 'month' };
+    rerender(<MonthDashboardPage />);
+
+    expect(screen.getByRole('combobox', { name: 'transactions.period.month_label' })).toBeInTheDocument();
+  });
+
+  it('moves the period when the header buttons are used', () => {
     render(<MonthDashboardPage />);
 
     fireEvent.click(screen.getByLabelText('transactions.dashboard.previous_month'));
-    expect(previousMonth).toHaveBeenCalledTimes(1);
+    expect(previousPeriod).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByLabelText('transactions.dashboard.next_month'));
-    expect(nextMonth).toHaveBeenCalledTimes(1);
+    expect(nextPeriod).toHaveBeenCalledTimes(1);
   });
 
-  it('offers the month and the year selects next to the arrows, with the selected period', () => {
+  it('offers the year select next to the arrows in the yearly mode, with the selected year', () => {
+    render(<MonthDashboardPage />);
+
+    expect(screen.getByRole('combobox', { name: 'transactions.period.year_label' })).toHaveTextContent('2026');
+    // As setas continuam disponíveis para o ano vizinho.
+    expect(screen.getByLabelText('transactions.dashboard.previous_month')).toBeInTheDocument();
+    expect(screen.getByLabelText('transactions.dashboard.next_month')).toBeInTheDocument();
+  });
+
+  it('offers the month and the year selects in the monthly mode, with the selected period', () => {
+    periodState = { ...periodState, mode: 'month' };
+
     render(<MonthDashboardPage />);
 
     expect(screen.getByRole('combobox', { name: 'transactions.period.month_label' })).toHaveTextContent('transactions.series.month.11');
     expect(screen.getByRole('combobox', { name: 'transactions.period.year_label' })).toHaveTextContent('2026');
-    // As setas continuam disponíveis para o mês vizinho.
-    expect(screen.getByLabelText('transactions.dashboard.previous_month')).toBeInTheDocument();
-    expect(screen.getByLabelText('transactions.dashboard.next_month')).toBeInTheDocument();
   });
 
-  it('jumps straight to the chosen month, keeping the year', () => {
+  it('jumps straight to the chosen month in the monthly mode, keeping the year', () => {
+    periodState = { ...periodState, mode: 'month' };
+
     render(<MonthDashboardPage />);
 
     fireEvent.click(screen.getByRole('combobox', { name: 'transactions.period.month_label' }));

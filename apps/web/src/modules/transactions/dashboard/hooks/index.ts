@@ -1,10 +1,10 @@
-export type { DashboardMonth } from './use-dashboard-month';
-export { default as useDashboardMonth } from './use-dashboard-month';
 export type {
   DashboardOnboarding,
   DashboardOnboardingStatus,
 } from './use-dashboard-onboarding';
 export { default as useDashboardOnboarding } from './use-dashboard-onboarding';
+export type { DashboardMode, DashboardPeriod } from './use-dashboard-period';
+export { default as useDashboardPeriod } from './use-dashboard-period';
 export type {
   BreakdownDimension,
   DashboardSummary,

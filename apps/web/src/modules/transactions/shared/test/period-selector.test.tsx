@@ -199,4 +199,25 @@ describe('<PeriodSelector />', () => {
 
     expect(container.firstElementChild).toHaveClass('extra');
   });
+
+  it('shows the month select by default, so the statement keeps its two selects', () => {
+    render(<PeriodSelector period={{ year: 2026, month: 11 }} onChange={onChange} />);
+
+    expect(screen.getByTestId('select-period_month')).toBeInTheDocument();
+  });
+
+  it('shows only the year select in the yearly mode', () => {
+    render(<PeriodSelector period={{ year: 2026, month: 11 }} onChange={onChange} mode="year" />);
+
+    expect(screen.queryByTestId('select-period_month')).not.toBeInTheDocument();
+    expect(screen.getByTestId('select-period_year')).toHaveTextContent('2026');
+  });
+
+  it('keeps the month in the period it reports in the yearly mode', () => {
+    render(<PeriodSelector period={{ year: 2026, month: 11 }} onChange={onChange} mode="year" />);
+
+    fireEvent.click(screen.getByText('pick-3'));
+
+    expect(onChange).toHaveBeenCalledWith({ year: 3, month: 11 });
+  });
 });

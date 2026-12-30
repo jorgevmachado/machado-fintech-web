@@ -41,10 +41,18 @@ export function periodWithYear(period: StatementPeriod | null, value: string): S
   return { year, month: period.month };
 }
 
+/** Janela do seletor: só o ano, ou mês e ano. */
+export type PeriodSelectorMode = 'year' | 'month';
+
 export type PeriodSelectorProps = {
-  /** Mês selecionado; `null` mantém o seletor sem valor em vez de quebrar. */
+  /** Período selecionado; `null` mantém o seletor sem valor em vez de quebrar. */
   period: StatementPeriod | null;
   onChange: (period: StatementPeriod) => void;
+  /**
+   * `month` (padrão) mostra mês e ano; `year` mostra só o ano. O extrato é
+   * sempre mensal e não passa esta prop.
+   */
+  mode?: PeriodSelectorMode;
   className?: string;
 };
 
@@ -59,8 +67,16 @@ export type PeriodSelectorProps = {
  * Mês e ano são campos separados de propósito: com um único seletor de
  * "mês de ano", a lista cresceria junto com a janela de anos e a busca
  * precisaria casar duas informações ao mesmo tempo.
+ *
+ * Em `mode="year"` o mês não aparece — mas continua no `period` devolvido, para
+ * a volta ao mensal reabrir no mês em que o usuário estava.
  */
-export default function PeriodSelector({ period, onChange, className }: PeriodSelectorProps) {
+export default function PeriodSelector({
+  period,
+  onChange,
+  mode = 'month',
+  className,
+}: PeriodSelectorProps) {
   const { resolve } = useTranslationResolver();
 
   const monthOptions = useMemo(
@@ -110,22 +126,24 @@ export default function PeriodSelector({ period, onChange, className }: PeriodSe
 
   return (
     <div className={['flex items-end gap-2', className ?? ''].join(' ').trim()}>
-      <div className="w-40">
-        <Select
-          name="period_month"
-          size="sm"
-          label={resolve('transactions.period.month_label')}
-          aria-label={resolve('transactions.period.month_label')}
-          uppercaseLabel={false}
-          searchable
-          searchPlaceholder={resolve('transactions.period.month_search')}
-          placeholder={resolve('transactions.period.placeholder')}
-          value={period ? String(period.month) : undefined}
-          options={monthOptions}
-          disabled={!period}
-          onValueChange={handleMonthChange}
-        />
-      </div>
+      {mode === 'month' ? (
+        <div className="w-40">
+          <Select
+            name="period_month"
+            size="sm"
+            label={resolve('transactions.period.month_label')}
+            aria-label={resolve('transactions.period.month_label')}
+            uppercaseLabel={false}
+            searchable
+            searchPlaceholder={resolve('transactions.period.month_search')}
+            placeholder={resolve('transactions.period.placeholder')}
+            value={period ? String(period.month) : undefined}
+            options={monthOptions}
+            disabled={!period}
+            onValueChange={handleMonthChange}
+          />
+        </div>
+      ) : null}
 
       <div className="w-28">
         <Select

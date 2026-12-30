@@ -295,23 +295,28 @@
     },
     "dashboard": {
       "badge": "Panel",
-      "subtitle": "Vista general del mes seleccionado",
-      "loading": "Cargando el panel del mes",
-      "previous_month": "Mes anterior",
-      "next_month": "Mes siguiente",
+      "subtitle": "Vista general del período seleccionado",
+      "loading": "Cargando el panel",
+      "previous_month": "Período anterior",
+      "next_month": "Período siguiente",
+      "mode": {
+        "label": "Período del panel",
+        "year": "Anual",
+        "month": "Mensual"
+      },
       "truncated": "Este mes alcanzó el límite del extracto: los indicadores consideran las primeras entradas del mes.",
       "error": {
-        "title": "No se pudo cargar el mes.",
+        "title": "No se pudo cargar el período.",
         "retry": "Intentar de nuevo"
       },
       "summary": {
-        "section_label": "Indicadores del mes",
+        "section_label": "Indicadores del período",
         "expected_result": "Resultado previsto",
         "expected_result_hint": "entradas menos salidas, pendientes y efectivadas",
         "settled_result": "Resultado efectivado",
         "inflow": "Entradas",
         "outflow": "Salidas",
-        "expected_in_month": "previsto en el mes",
+        "expected_in_month": "previsto en el período",
         "settled": "Efectivado",
         "settled_meter": "{{title}} efectivadas",
         "settlement": "Efectivación",
@@ -321,18 +326,18 @@
       },
       "category_chart": {
         "title": "Gastos por categoría",
-        "description": "Salidas del mes, pendientes y efectivadas",
-        "empty": "Ningún gasto este mes"
+        "description": "Salidas del período, pendientes y efectivadas",
+        "empty": "Ningún gasto en este período"
       },
       "account_chart": {
         "title": "Salidas por cuenta",
-        "description": "De dónde sale el dinero del mes",
-        "empty": "Ninguna salida este mes"
+        "description": "De dónde sale el dinero del período",
+        "empty": "Ninguna salida en este período"
       },
       "inflow_account_chart": {
         "title": "Entradas por cuenta",
-        "description": "A dónde entra el dinero del mes",
-        "empty": "Ninguna entrada este mes"
+        "description": "A dónde entra el dinero del período",
+        "empty": "Ninguna entrada en este período"
       },
       "chart": {
         "total": "Total",
@@ -341,7 +346,7 @@
       },
       "pending": {
         "title": "Pendientes",
-        "description": "Lo que aún no se ha efectivado este mes",
+        "description": "Lo que aún no se ha efectivado en este período",
         "overdue": "Atrasadas",
         "upcoming": "Próximas",
         "empty_overdue": "Ninguna pendiente atrasada",
@@ -350,7 +355,7 @@
       },
       "onboarding": {
         "title": "Primeros pasos",
-        "subtitle": "Completa la base para seguir tu mes.",
+        "subtitle": "Completa la base para seguir tu período.",
         "progress": "{{done}} de {{total}}",
         "done": "hecho",
         "step_account_title": "Registrar la primera cuenta",

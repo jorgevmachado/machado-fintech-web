@@ -1,7 +1,7 @@
 'use client';
 import { Button, useTranslationResolver, useUI } from '@fintech/ui';
 
-import { PageSectionHeader } from '@/src/components';
+import { FilterPill, PageSectionHeader } from '@/src/components';
 import { Card } from '@/src/components/card';
 import { cn } from '@/src/shared/temp-class-name';
 
@@ -12,9 +12,11 @@ import DashboardOnboarding from '../components/onboarding/DashboardOnboarding';
 import DashboardPending from '../components/pending/DashboardPending';
 import DashboardShortcuts from '../components/shortcuts/DashboardShortcuts';
 import DashboardSummary from '../components/summary/DashboardSummary';
-import useDashboardMonth from '../hooks/use-dashboard-month';
 import useDashboardOnboarding from '../hooks/use-dashboard-onboarding';
+import useDashboardPeriod from '../hooks/use-dashboard-period';
 import { useDashboardSummary } from '../hooks/use-dashboard-summary';
+
+import type { DashboardMode } from '../hooks/use-dashboard-period';
 
 /** Altura mínima compartilhada pelos cards de gráfico/lista e seus skeletons, para trocar de mês não "pular". */
 const PANEL_MIN_HEIGHT = 'min-h-96';
@@ -28,6 +30,14 @@ const PANEL_MIN_HEIGHT = 'min-h-96';
 const PANELS_GRID = 'grid gap-6 xl:grid-cols-12';
 const DONUT_PANEL = 'xl:col-span-6 2xl:col-span-4';
 const PENDING_PANEL = 'xl:col-span-6 2xl:col-span-12';
+
+/** Os modos na ordem em que aparecem; `year` primeiro porque é o padrão. */
+const DASHBOARD_MODES: DashboardMode[] = ['year', 'month'];
+
+const DASHBOARD_MODE_LABELS: Record<DashboardMode, string> = {
+  year: 'transactions.dashboard.mode.year',
+  month: 'transactions.dashboard.mode.month',
+};
 
 function SkeletonBlock({ className }: { className: string }) {
   return (
@@ -60,13 +70,23 @@ function DashboardSkeleton({ label }: { label: string }) {
 }
 
 /**
- * Home da área privada: visão somente leitura do mês selecionado no cabeçalho.
- * Todo número vem do extrato daquele mês, numa única requisição.
+ * Home da área privada: visão somente leitura do período selecionado no
+ * cabeçalho, um ano inteiro ou um mês dele. Todo número vem do extrato daquele
+ * período, numa única requisição.
  */
 export default function MonthDashboardPage() {
   const { resolve } = useTranslationResolver();
   const { locale } = useUI();
-  const { monthLabel, period, filters, previousMonth, nextMonth, setPeriod } = useDashboardMonth();
+  const {
+    mode,
+    setMode,
+    periodLabel,
+    period,
+    filters,
+    previousPeriod,
+    nextPeriod,
+    setPeriod,
+  } = useDashboardPeriod();
   const { entries, isLoading, error, refresh } = useStatement(filters);
   const onboarding = useDashboardOnboarding();
 
@@ -149,25 +169,41 @@ export default function MonthDashboardPage() {
     <div className="w-full space-y-6">
       <PageSectionHeader
         badge={resolve('transactions.dashboard.badge')}
-        title={monthLabel}
+        title={periodLabel}
         subtitle={resolve('transactions.dashboard.subtitle')}
         aside={
           <div className="flex flex-wrap items-end gap-2">
-            <PeriodSelector period={period} onChange={setPeriod} />
+            <div
+              role="group"
+              aria-label={resolve('transactions.dashboard.mode.label')}
+              className="flex items-center gap-1"
+            >
+              {DASHBOARD_MODES.map((option) => (
+                <FilterPill
+                  key={option}
+                  active={mode === option}
+                  onClick={() => setMode(option)}
+                  className="h-9 px-3 text-sm cursor-pointer"
+                >
+                  {resolve(DASHBOARD_MODE_LABELS[option])}
+                </FilterPill>
+              ))}
+            </div>
+            <PeriodSelector period={period} mode={mode} onChange={setPeriod} />
             <div className="flex items-center gap-2">
               <Button
                 type="button"
                 appearance="icon"
                 iconLeft="chevron-left"
                 aria-label={resolve('transactions.dashboard.previous_month')}
-                onClick={previousMonth}
+                onClick={previousPeriod}
               />
               <Button
                 type="button"
                 appearance="icon"
                 iconLeft="chevron-right"
                 aria-label={resolve('transactions.dashboard.next_month')}
-                onClick={nextMonth}
+                onClick={nextPeriod}
               />
             </div>
           </div>

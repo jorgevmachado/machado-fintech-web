@@ -95,6 +95,15 @@ export function monthRange(year: number, month: number): { start_date: string; e
   return { start_date: toDateOnly(year, month, 1), end_date: toDateOnly(year, month, lastDay) };
 }
 
+/**
+ * Primeiro e último dia do ano, `YYYY-MM-DD`. É a janela do dashboard anual: o
+ * backend recusa período acima de 366 dias, e um ano comum tem 365 (bissexto,
+ * 366) — o ano inteiro cabe exatamente no limite.
+ */
+export function yearRange(year: number): { start_date: string; end_date: string } {
+  return { start_date: toDateOnly(year, 1, 1), end_date: toDateOnly(year, 12, 31) };
+}
+
 /** Moves the month by `delta` months, rolling the year over. */
 export function shiftMonth(year: number, month: number, delta: number): { year: number; month: number } {
   const absoluteIndex = year * 12 + (month - 1) + delta;
@@ -108,6 +117,13 @@ export function formatMonthLabel(startDate?: string, locale: StatementLocale = '
   if (!parsed) return '';
 
   return monthLabelFormatter(locale).format(new Date(Date.UTC(parsed.year, parsed.month - 1, 1)));
+}
+
+/** Rótulo do ano da data inicial, sem `Intl`: o ano é só o primeiro bloco de `YYYY-MM-DD`. */
+export function formatYearLabel(startDate?: string): string {
+  const parsed = parseDateOnly(startDate);
+
+  return parsed ? String(parsed.year) : '';
 }
 
 /** Default period of the statement: the current month. */

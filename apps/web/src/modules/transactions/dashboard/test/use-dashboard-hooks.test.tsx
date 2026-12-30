@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 
 import { Result } from '@fintech/shared';
 
@@ -8,7 +8,7 @@ import { categoryBffService } from '@/src/modules/category/services/bff';
 import { TransactionDirectionMap, TransactionStatusMap } from '../../transaction/enum';
 import { StatementSourceMap } from '../../statement/enum';
 import { Statement } from '../../statement/schemas';
-import useDashboardMonth from '../hooks/use-dashboard-month';
+import useDashboardPeriod from '../hooks/use-dashboard-period';
 import useDashboardOnboarding from '../hooks/use-dashboard-onboarding';
 import { useDashboardSummary } from '../hooks/use-dashboard-summary';
 
@@ -24,26 +24,29 @@ jest.mock('@fintech/ui', () => {
 const shiftPeriod = jest.fn();
 const setPeriod = jest.fn();
 
+/** O que o mock das preferências devolve; os testes trocam o período por aqui. */
+let preferencesState = {
+  monthLabel: 'novembro de 2026',
+  period: { year: 2026, month: 11 } as { year: number; month: number } | null,
+  preferences: {
+    version: 1,
+    view: 'table',
+    grouping: 'account',
+    filtersOpen: false,
+    filters: {
+      start_date: '2026-11-01',
+      end_date: '2026-11-30',
+      status: 'SETTLED',
+      account_id: 'account-1',
+    },
+  },
+};
+
+// Os helpers de data são os reais: o que se testa aqui é o hook, não o mock.
 jest.mock('../../statement/hooks/use-statement-preferences', () => ({
   __esModule: true,
-  default: () => ({
-    monthLabel: 'novembro de 2026',
-    period: { year: 2026, month: 11 },
-    preferences: {
-      version: 1,
-      view: 'table',
-      grouping: 'account',
-      filtersOpen: false,
-      filters: {
-        start_date: '2026-11-01',
-        end_date: '2026-11-30',
-        status: 'SETTLED',
-        account_id: 'account-1',
-      },
-    },
-    shiftPeriod,
-    setPeriod,
-  }),
+  ...jest.requireActual('../../statement/hooks/use-statement-preferences'),
+  default: () => ({ ...preferencesState, shiftPeriod, setPeriod }),
 }));
 
 jest.mock('@/src/modules/account/services/bff', () => ({
@@ -80,40 +83,106 @@ function entry(overrides: {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  preferencesState = {
+    monthLabel: 'novembro de 2026',
+    period: { year: 2026, month: 11 },
+    preferences: {
+      version: 1,
+      view: 'table',
+      grouping: 'account',
+      filtersOpen: false,
+      filters: {
+        start_date: '2026-11-01',
+        end_date: '2026-11-30',
+        status: 'SETTLED',
+        account_id: 'account-1',
+      },
+    },
+  };
 });
 
-describe('useDashboardMonth', () => {
-  it('exposes the month label and the period of the selected month', () => {
-    const { result } = renderHook(() => useDashboardMonth());
+describe('useDashboardPeriod', () => {
+  it('opens on the yearly mode by default, covering the whole year', () => {
+    const { result } = renderHook(() => useDashboardPeriod());
 
-    expect(result.current.monthLabel).toBe('novembro de 2026');
+    expect(result.current.mode).toBe('year');
+    expect(result.current.periodLabel).toBe('2026');
+    expect(result.current.filters).toEqual({ start_date: '2026-01-01', end_date: '2026-12-31' });
+  });
+
+  it('keeps the month from the preferences in both modes', () => {
+    const { result } = renderHook(() => useDashboardPeriod());
+
     expect(result.current.period).toEqual({ year: 2026, month: 11 });
-    expect(result.current.filters).toEqual({ start_date: '2026-11-01', end_date: '2026-11-30' });
   });
 
   it('drops the statement-only filters from the dashboard request', () => {
-    const { result } = renderHook(() => useDashboardMonth());
+    const { result } = renderHook(() => useDashboardPeriod());
 
     expect(result.current.filters).not.toHaveProperty('status');
     expect(result.current.filters).not.toHaveProperty('account_id');
   });
 
-  it('moves the month through the statement preferences, never through local state', () => {
-    const { result } = renderHook(() => useDashboardMonth());
+  it('shows the month range and the long month label after switching to the monthly mode', () => {
+    const { result } = renderHook(() => useDashboardPeriod());
 
-    result.current.previousMonth();
+    act(() => result.current.setMode('month'));
+
+    expect(result.current.mode).toBe('month');
+    expect(result.current.periodLabel).toBe('novembro de 2026');
+    expect(result.current.filters).toEqual({ start_date: '2026-11-01', end_date: '2026-11-30' });
+  });
+
+  it('shifts a whole year through the preferences in the yearly mode, keeping the month', () => {
+    const { result } = renderHook(() => useDashboardPeriod());
+
+    act(() => result.current.nextPeriod());
+    expect(setPeriod).toHaveBeenCalledWith({ year: 2027, month: 11 });
+
+    act(() => result.current.previousPeriod());
+    expect(setPeriod).toHaveBeenCalledWith({ year: 2025, month: 11 });
+  });
+
+  it('shifts a single month through the preferences in the monthly mode', () => {
+    const { result } = renderHook(() => useDashboardPeriod());
+
+    act(() => result.current.setMode('month'));
+    act(() => result.current.previousPeriod());
+
     expect(shiftPeriod).toHaveBeenCalledWith(-1);
-
-    result.current.nextMonth();
-    expect(shiftPeriod).toHaveBeenCalledWith(1);
+    expect(setPeriod).not.toHaveBeenCalled();
   });
 
   it('jumps to the chosen month through the same preferences store', () => {
-    const { result } = renderHook(() => useDashboardMonth());
+    const { result } = renderHook(() => useDashboardPeriod());
 
     result.current.setPeriod({ year: 2024, month: 3 });
 
     expect(setPeriod).toHaveBeenCalledWith({ year: 2024, month: 3 });
+  });
+
+  it('falls back to the current year when the stored period cannot be read', () => {
+    preferencesState = { ...preferencesState, period: null };
+
+    const { result } = renderHook(() => useDashboardPeriod());
+    const currentYear = new Date().getFullYear();
+
+    expect(result.current.period).toBeNull();
+    expect(result.current.periodLabel).toBe(String(currentYear));
+    expect(result.current.filters).toEqual({
+      start_date: `${currentYear}-01-01`,
+      end_date: `${currentYear}-12-31`,
+    });
+  });
+
+  it('shifts the fallback year from january when there is no month to keep', () => {
+    preferencesState = { ...preferencesState, period: null };
+
+    const { result } = renderHook(() => useDashboardPeriod());
+
+    act(() => result.current.nextPeriod());
+
+    expect(setPeriod).toHaveBeenCalledWith({ year: new Date().getFullYear() + 1, month: 1 });
   });
 });
 

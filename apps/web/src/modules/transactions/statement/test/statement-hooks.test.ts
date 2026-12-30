@@ -11,12 +11,14 @@ import {
   createDefaultPeriod,
   deserializeStatementPreferences,
   formatMonthLabel,
+  formatYearLabel,
   isStatementGrouping,
   isStatementView,
   monthRange,
   shiftMonth,
   STATEMENT_GROUPINGS,
   STATEMENT_VIEWS,
+  yearRange,
 } from '../hooks/use-statement-preferences';
 import { Statement } from '../schemas';
 
@@ -210,6 +212,22 @@ describe('monthRange', () => {
   });
 });
 
+describe('yearRange', () => {
+  it('returns the first and the last day of the year', () => {
+    expect(yearRange(2026)).toEqual({ start_date: '2026-01-01', end_date: '2026-12-31' });
+  });
+
+  it('never exceeds the 366 days the statement endpoint accepts', () => {
+    const leap = yearRange(2024);
+    const common = yearRange(2026);
+    const days = (range: { start_date: string; end_date: string }) =>
+      (Date.parse(range.end_date) - Date.parse(range.start_date)) / 86_400_000;
+
+    expect(days(leap)).toBe(365);
+    expect(days(common)).toBe(364);
+  });
+});
+
 describe('shiftMonth', () => {
   it('moves forward and back inside the year', () => {
     expect(shiftMonth(2026, 11, 1)).toEqual({ year: 2026, month: 12 });
@@ -236,6 +254,19 @@ describe('formatMonthLabel', () => {
     expect(formatMonthLabel(undefined)).toBe('');
     expect(formatMonthLabel('not-a-date')).toBe('');
     expect(formatMonthLabel('2026-13-01')).toBe('');
+  });
+});
+
+describe('formatYearLabel', () => {
+  it('reads the year out of the start date, whichever month it starts on', () => {
+    expect(formatYearLabel('2026-01-01')).toBe('2026');
+    expect(formatYearLabel('2026-11-30')).toBe('2026');
+  });
+
+  it('returns an empty label when the date is missing or malformed', () => {
+    expect(formatYearLabel(undefined)).toBe('');
+    expect(formatYearLabel('not-a-date')).toBe('');
+    expect(formatYearLabel('2026-13-01')).toBe('');
   });
 });
 
