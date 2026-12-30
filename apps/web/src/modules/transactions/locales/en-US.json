@@ -286,6 +286,13 @@
         "mark_settled": "Mark \"{{name}}\" as settled"
       }
     },
+    "period": {
+      "month_label": "Month",
+      "year_label": "Year",
+      "month_search": "Search month",
+      "year_search": "Search year",
+      "placeholder": "Select"
+    },
     "dashboard": {
       "badge": "Dashboard",
       "subtitle": "Overview of the selected month",

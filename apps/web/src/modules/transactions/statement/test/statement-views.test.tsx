@@ -238,6 +238,8 @@ describe('StatementToolbar', () => {
     view: 'table' as const,
     onViewChange: jest.fn(),
     total: 3 as number | null,
+    period: { year: 2026, month: 11 },
+    onPeriodChange: jest.fn(),
     onPreviousMonth: jest.fn(),
     onNextMonth: jest.fn(),
     onCreateSingle: jest.fn(),

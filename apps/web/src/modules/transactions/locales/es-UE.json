@@ -286,6 +286,13 @@
         "mark_settled": "Marcar \"{{name}}\" como efectivizada"
       }
     },
+    "period": {
+      "month_label": "Mes",
+      "year_label": "Año",
+      "month_search": "Buscar mes",
+      "year_search": "Buscar año",
+      "placeholder": "Seleccione"
+    },
     "dashboard": {
       "badge": "Panel",
       "subtitle": "Vista general del mes seleccionado",

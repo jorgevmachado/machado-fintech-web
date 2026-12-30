@@ -29,6 +29,9 @@ const CARDS_VIEW_MAX_WIDTH = 1024;
 
 export type StatementFilterName = keyof TStatementFilter;
 
+/** Mês selecionado na tela: ano cheio e mês humano (1–12), sem depender de `Date`. */
+export type StatementPeriod = { year: number; month: number };
+
 export const STATEMENT_PREFERENCES_STORAGE_KEY = 'fintech:statement-preferences';
 
 export const STATEMENT_VIEW_LABELS: Record<StatementView, string> = {
@@ -300,6 +303,25 @@ export default function useStatementPreferences() {
     [setPreferences],
   );
 
+  /**
+   * Salta direto para um mês escolhido no seletor. Mesmo destino do
+   * `shiftPeriod`, mas sem passar pelos meses intermediários; um mês fora de
+   * 1–12 é ignorado em vez de gerar um período inválido.
+   */
+  const setPeriod = useCallback(
+    ({ year, month }: StatementPeriod) => {
+      if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
+        return;
+      }
+
+      setPreferences((current) => ({
+        ...current,
+        filters: { ...current.filters, ...monthRange(year, month) },
+      }));
+    },
+    [setPreferences],
+  );
+
   const clearFilters = useCallback(
     () =>
       setPreferences((current) => {
@@ -335,14 +357,23 @@ export default function useStatementPreferences() {
     locale,
   );
 
+  /**
+   * Período escolhido, já em ano/mês. Sai do mesmo gate de hidratação do
+   * rótulo: no servidor o seletor pinta o mês corrente e só depois assume o
+   * período restaurado, sem divergir da hidratação.
+   */
+  const period = parseDateOnly((isHydrated ? preferences : defaultPreferences).filters.start_date);
+
   return {
     preferences,
     monthLabel,
+    period,
     setView,
     setGrouping,
     toggleFilters,
     setFilter,
     shiftPeriod,
+    setPeriod,
     clearFilters,
   };
 }

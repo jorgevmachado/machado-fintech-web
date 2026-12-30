@@ -11,6 +11,30 @@ function isBrowser(): boolean {
   return typeof window !== 'undefined';
 }
 
+/**
+ * Grava o valor no storage quando há navegador. Sem navegador (render de
+ * servidor) não há o que persistir; com o storage bloqueado, a falha é
+ * ignorada de propósito para o estado em memória seguir em frente.
+ *
+ * Fora do hook porque no servidor o updater do `useState` não executa: sem
+ * isso, este caminho nunca seria exercitado por teste.
+ */
+export function persistValue<TValue>(
+  key: string,
+  value: TValue,
+  serialize: (value: TValue) => string,
+): void {
+  if (!isBrowser()) {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(key, serialize(value));
+  } catch {
+    // Ignore persistence errors and keep in-memory state in sync.
+  }
+}
+
 export default function useLocalStorage<TValue>(key: string, initialValue: TValue, options?: UseLocalStorageOptions<TValue>) {
   const serialize = options?.serialize ?? JSON.stringify;
   const deserialize = options?.deserialize ?? ((value: string) => JSON.parse(value) as TValue);
@@ -33,13 +57,7 @@ export default function useLocalStorage<TValue>(key: string, initialValue: TValu
       setStoredValue((currentValue) => {
         const nextValue = value instanceof Function ? value(currentValue) : value;
 
-        if (isBrowser()) {
-          try {
-            window.localStorage.setItem(key, serialize(nextValue));
-          } catch {
-            // Ignore persistence errors and keep in-memory state in sync.
-          }
-        }
+        persistValue(key, nextValue, serialize);
 
         return nextValue;
       });

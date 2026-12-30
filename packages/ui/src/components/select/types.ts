@@ -17,6 +17,16 @@ export type SelectProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'size' |
     value?: string;
     options: ReadonlyArray<BaseInputOptions>;
     placeholder?: string;
+    /**
+     * Mostra um campo de busca no topo da lista aberta. A lista é filtrada pelo
+     * rótulo já traduzido, sem diferenciar maiúsculas nem acentos — é o que
+     * torna listas longas (anos, contas) alcançáveis sem percorrer tudo.
+     */
+    searchable?: boolean;
+    /** Texto de apoio do campo de busca; vira o nome acessível dele. */
+    searchPlaceholder?: string;
+    /** Texto exibido quando a busca não encontra nenhuma opção. */
+    noResultsText?: string;
     onChange?: (event: SelectChangeEvent) => void;
     onBlur?: (event: FocusEvent<HTMLSelectElement>) => void;
     onValueBlur?: (value: string, name: string, event: SelectChangeEvent) => void;

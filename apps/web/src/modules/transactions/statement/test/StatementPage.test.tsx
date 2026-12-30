@@ -27,6 +27,7 @@ const setGrouping = jest.fn();
 const toggleFilters = jest.fn();
 const setFilter = jest.fn();
 const shiftPeriod = jest.fn();
+const setPeriod = jest.fn();
 const clearFilters = jest.fn();
 
 jest.mock('@fintech/ui', () => {
@@ -195,11 +196,13 @@ function mockHooks(
   jest.mocked(useStatementPreferences).mockReturnValue({
     preferences: { ...preferences, ...overrides.preferences },
     monthLabel: 'novembro de 2026',
+    period: { year: 2026, month: 11 },
     setView,
     setGrouping,
     toggleFilters,
     setFilter,
     shiftPeriod,
+    setPeriod,
     clearFilters,
   } as never);
   jest.mocked(useStatement).mockReturnValue(statementHook as never);
@@ -282,6 +285,16 @@ describe('StatementPage', () => {
 
     expect(shiftPeriod).toHaveBeenCalledWith(-1);
     expect(shiftPeriod).toHaveBeenCalledWith(1);
+  });
+
+  it('jumps straight to the chosen month through the toolbar selects', () => {
+    render(<StatementPage />);
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'transactions.period.month_label' }));
+    // A lista seleciona no `mousedown` (o `blur` do gatilho fecharia antes do `click`).
+    fireEvent.mouseDown(screen.getByRole('option', { name: 'transactions.series.month.3' }));
+
+    expect(setPeriod).toHaveBeenCalledWith({ year: 2026, month: 3 });
   });
 
   it('opens the create form and goes back through the cancel action', () => {

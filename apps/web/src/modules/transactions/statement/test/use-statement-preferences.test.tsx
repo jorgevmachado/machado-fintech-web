@@ -92,6 +92,28 @@ describe('useStatementPreferences', () => {
     expect(result.current.preferences.filters.start_date).toBe(start);
   });
 
+  it('jumps straight to a chosen month, keeping the other filters', () => {
+    const { result } = renderHook(() => useStatementPreferences());
+
+    act(() => result.current.setFilter('account_id', 'account-1'));
+    act(() => result.current.setPeriod({ year: 2024, month: 3 }));
+
+    expect(result.current.preferences.filters).toEqual({
+      ...monthRange(2024, 3),
+      account_id: 'account-1',
+    });
+    expect(result.current.period).toEqual({ year: 2024, month: 3 });
+  });
+
+  it('ignores an impossible month instead of storing an invalid period', () => {
+    const { result } = renderHook(() => useStatementPreferences());
+    const period = createDefaultPeriod();
+
+    act(() => result.current.setPeriod({ year: 2024, month: 13 }));
+
+    expect(result.current.preferences.filters).toEqual(period);
+  });
+
   it('rolls the year over when moving from january to december', () => {
     const { result } = renderHook(() => useStatementPreferences());
 

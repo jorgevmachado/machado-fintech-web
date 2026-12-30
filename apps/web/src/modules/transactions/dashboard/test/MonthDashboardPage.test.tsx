@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 
 const previousMonth = jest.fn();
 const nextMonth = jest.fn();
+const setPeriod = jest.fn();
 const refresh = jest.fn();
 
 let statementState = {
@@ -62,9 +63,11 @@ jest.mock('../hooks/use-dashboard-month', () => ({
   __esModule: true,
   default: () => ({
     monthLabel: 'novembro de 2026',
+    period: { year: 2026, month: 11 },
     filters: { start_date: '2026-11-01', end_date: '2026-11-30' },
     previousMonth,
     nextMonth,
+    setPeriod,
   }),
 }));
 
@@ -145,6 +148,35 @@ describe('<MonthDashboardPage />', () => {
 
     fireEvent.click(screen.getByLabelText('transactions.dashboard.next_month'));
     expect(nextMonth).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers the month and the year selects next to the arrows, with the selected period', () => {
+    render(<MonthDashboardPage />);
+
+    expect(screen.getByRole('combobox', { name: 'transactions.period.month_label' })).toHaveTextContent('transactions.series.month.11');
+    expect(screen.getByRole('combobox', { name: 'transactions.period.year_label' })).toHaveTextContent('2026');
+    // As setas continuam disponíveis para o mês vizinho.
+    expect(screen.getByLabelText('transactions.dashboard.previous_month')).toBeInTheDocument();
+    expect(screen.getByLabelText('transactions.dashboard.next_month')).toBeInTheDocument();
+  });
+
+  it('jumps straight to the chosen month, keeping the year', () => {
+    render(<MonthDashboardPage />);
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'transactions.period.month_label' }));
+    // A lista seleciona no `mousedown` (o `blur` do gatilho fecharia antes do `click`).
+    fireEvent.mouseDown(screen.getByRole('option', { name: 'transactions.series.month.3' }));
+
+    expect(setPeriod).toHaveBeenCalledWith({ year: 2026, month: 3 });
+  });
+
+  it('jumps straight to the chosen year, keeping the month', () => {
+    render(<MonthDashboardPage />);
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'transactions.period.year_label' }));
+    fireEvent.mouseDown(screen.getByRole('option', { name: '2024' }));
+
+    expect(setPeriod).toHaveBeenCalledWith({ year: 2024, month: 11 });
   });
 
   it('renders the summary indicators and the three charts for the month', () => {

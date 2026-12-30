@@ -4,14 +4,18 @@ import { useCallback, useMemo } from 'react';
 import useStatementPreferences from '../../statement/hooks/use-statement-preferences';
 
 import type { TStatementFilter } from '../../statement/services/bff';
+import type { StatementPeriod } from '../../statement/hooks/use-statement-preferences';
 
 export type DashboardMonth = {
   /** Rótulo longo do mês selecionado, no idioma da UI. */
   monthLabel: string;
+  /** Ano e mês selecionados, para o seletor de período. */
+  period: StatementPeriod | null;
   /** Período do mês, só com as datas: os demais filtros do extrato não valem aqui. */
   filters: TStatementFilter;
   previousMonth: () => void;
   nextMonth: () => void;
+  setPeriod: (period: StatementPeriod) => void;
 };
 
 /**
@@ -23,7 +27,7 @@ export type DashboardMonth = {
  * indicadores do mês mentirem.
  */
 export default function useDashboardMonth(): DashboardMonth {
-  const { monthLabel, preferences, shiftPeriod } = useStatementPreferences();
+  const { monthLabel, period, preferences, shiftPeriod, setPeriod } = useStatementPreferences();
 
   const { start_date, end_date } = preferences.filters;
 
@@ -35,5 +39,5 @@ export default function useDashboardMonth(): DashboardMonth {
   const previousMonth = useCallback(() => shiftPeriod(-1), [shiftPeriod]);
   const nextMonth = useCallback(() => shiftPeriod(1), [shiftPeriod]);
 
-  return { monthLabel, filters, previousMonth, nextMonth };
+  return { monthLabel, period, filters, previousMonth, nextMonth, setPeriod };
 }

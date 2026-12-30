@@ -41,8 +41,18 @@ export default function StatementPage() {
   const { showAlert } = useAlert();
   const { resolve } = useTranslationResolver();
   const { modal, openModal, closeModal } = useModal();
-  const { preferences, monthLabel, setView, setGrouping, toggleFilters, setFilter, shiftPeriod, clearFilters } =
-    useStatementPreferences();
+  const {
+    preferences,
+    monthLabel,
+    period,
+    setView,
+    setGrouping,
+    toggleFilters,
+    setFilter,
+    shiftPeriod,
+    setPeriod,
+    clearFilters,
+  } = useStatementPreferences();
   const statementFilters = preferences.filters;
   const [search, setSearch] = useState('');
   const filtersPanelId = useId();
@@ -321,6 +331,8 @@ export default function StatementPage() {
         view={preferences.view}
         onViewChange={setView}
         total={isLoading || error ? null : total}
+        period={period}
+        onPeriodChange={setPeriod}
         onPreviousMonth={() => shiftPeriod(-1)}
         onNextMonth={() => shiftPeriod(1)}
         onCreateSingle={handleNewTransaction}

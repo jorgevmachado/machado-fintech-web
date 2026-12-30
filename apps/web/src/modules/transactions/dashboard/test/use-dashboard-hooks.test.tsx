@@ -22,11 +22,13 @@ jest.mock('@fintech/ui', () => {
 });
 
 const shiftPeriod = jest.fn();
+const setPeriod = jest.fn();
 
 jest.mock('../../statement/hooks/use-statement-preferences', () => ({
   __esModule: true,
   default: () => ({
     monthLabel: 'novembro de 2026',
+    period: { year: 2026, month: 11 },
     preferences: {
       version: 1,
       view: 'table',
@@ -40,6 +42,7 @@ jest.mock('../../statement/hooks/use-statement-preferences', () => ({
       },
     },
     shiftPeriod,
+    setPeriod,
   }),
 }));
 
@@ -84,6 +87,7 @@ describe('useDashboardMonth', () => {
     const { result } = renderHook(() => useDashboardMonth());
 
     expect(result.current.monthLabel).toBe('novembro de 2026');
+    expect(result.current.period).toEqual({ year: 2026, month: 11 });
     expect(result.current.filters).toEqual({ start_date: '2026-11-01', end_date: '2026-11-30' });
   });
 
@@ -102,6 +106,14 @@ describe('useDashboardMonth', () => {
 
     result.current.nextMonth();
     expect(shiftPeriod).toHaveBeenCalledWith(1);
+  });
+
+  it('jumps to the chosen month through the same preferences store', () => {
+    const { result } = renderHook(() => useDashboardMonth());
+
+    result.current.setPeriod({ year: 2024, month: 3 });
+
+    expect(setPeriod).toHaveBeenCalledWith({ year: 2024, month: 3 });
   });
 });
 

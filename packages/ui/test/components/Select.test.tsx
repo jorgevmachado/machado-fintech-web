@@ -1053,4 +1053,149 @@ describe('<Select />', () => {
     openList();
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
   });
+
+  describe('searchable', () => {
+    const months = [
+      { value: '1', label: 'Janeiro' },
+      { value: '3', label: 'Março' },
+      { value: '12', label: 'Dezembro' },
+    ];
+
+    function renderSearchable(onChange = jest.fn()) {
+      render(
+        <Select
+          name="month"
+          label="Mês"
+          value="1"
+          options={months}
+          searchable
+          searchPlaceholder="Buscar mês"
+          onChange={onChange}
+        />,
+      );
+
+      return { onChange, search: () => screen.getByRole('searchbox') };
+    }
+
+    it('does not render a search field when the select is not searchable', () => {
+      render(
+        <Select
+          name="pokemon"
+          value="pikachu"
+          options={options}
+          onChange={jest.fn()}
+        />,
+      );
+
+      openList();
+
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+      expect(screen.getAllByRole('option')).toHaveLength(options.length);
+    });
+
+    it('renders the search field with its accessible name when opened', () => {
+      renderSearchable();
+
+      openList();
+
+      expect(screen.getByRole('searchbox', { name: 'Buscar mês' })).toBeInTheDocument();
+    });
+
+    it('moves the focus straight into the search field when it opens', () => {
+      renderSearchable();
+
+      openList();
+
+      expect(screen.getByRole('searchbox')).toHaveFocus();
+    });
+
+    it('filters the list by the typed text', () => {
+      renderSearchable();
+
+      openList();
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'mar' } });
+
+      expect(screen.getAllByRole('option')).toHaveLength(1);
+      expect(screen.getByRole('option', { name: 'Março' })).toBeInTheDocument();
+    });
+
+    it('ignores the case and the accents of the typed text', () => {
+      renderSearchable();
+
+      openList();
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'MARCO' } });
+
+      expect(screen.getByRole('option', { name: 'Março' })).toBeInTheDocument();
+    });
+
+    it('shows the no-results text when nothing matches', () => {
+      renderSearchable();
+
+      openList();
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'xyz' } });
+
+      expect(screen.queryAllByRole('option')).toHaveLength(0);
+      expect(screen.getByText('form.no_options')).toBeInTheDocument();
+    });
+
+    it('selects the highlighted option of the filtered list with Enter', () => {
+      const { onChange } = renderSearchable();
+
+      openList();
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'dez' } });
+      fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'ArrowDown' });
+      fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Enter' });
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange.mock.calls[0]?.[0]).toMatchObject({ target: { name: 'month', value: '12' } });
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('closes the list on Escape typed in the search field', () => {
+      const { onChange } = renderSearchable();
+
+      openList();
+      fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' });
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('starts from the full list again after reopening', () => {
+      renderSearchable();
+
+      openList();
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'dez' } });
+      fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' });
+
+      openList();
+
+      expect(screen.getByRole('searchbox')).toHaveValue('');
+      expect(screen.getAllByRole('option')).toHaveLength(months.length);
+    });
+
+    it('keeps the focus inside the component when it moves from the trigger to the search field', () => {
+      const onBlur = jest.fn();
+
+      render(
+        <Select
+          name="month"
+          label="Mês"
+          value="1"
+          options={months}
+          searchable
+          onChange={jest.fn()}
+          onBlur={onBlur}
+        />,
+      );
+
+      const trigger = screen.getByRole('combobox');
+      openList();
+
+      // O gatilho perde o foco para o campo de busca no mesmo componente.
+      fireEvent.blur(trigger, { relatedTarget: screen.getByRole('searchbox') });
+
+      expect(onBlur).not.toHaveBeenCalled();
+    });
+  });
 });

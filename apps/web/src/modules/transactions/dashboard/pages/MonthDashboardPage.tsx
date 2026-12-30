@@ -5,6 +5,7 @@ import { PageSectionHeader } from '@/src/components';
 import { Card } from '@/src/components/card';
 import { cn } from '@/src/shared/temp-class-name';
 
+import { PeriodSelector } from '../../shared/period-selector';
 import useStatement from '../../statement/hooks/use-statement';
 import DashboardBreakdownChart from '../components/breakdown-chart/DashboardBreakdownChart';
 import DashboardOnboarding from '../components/onboarding/DashboardOnboarding';
@@ -65,7 +66,7 @@ function DashboardSkeleton({ label }: { label: string }) {
 export default function MonthDashboardPage() {
   const { resolve } = useTranslationResolver();
   const { locale } = useUI();
-  const { monthLabel, filters, previousMonth, nextMonth } = useDashboardMonth();
+  const { monthLabel, period, filters, previousMonth, nextMonth, setPeriod } = useDashboardMonth();
   const { entries, isLoading, error, refresh } = useStatement(filters);
   const onboarding = useDashboardOnboarding();
 
@@ -151,21 +152,24 @@ export default function MonthDashboardPage() {
         title={monthLabel}
         subtitle={resolve('transactions.dashboard.subtitle')}
         aside={
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              appearance="icon"
-              iconLeft="chevron-left"
-              aria-label={resolve('transactions.dashboard.previous_month')}
-              onClick={previousMonth}
-            />
-            <Button
-              type="button"
-              appearance="icon"
-              iconLeft="chevron-right"
-              aria-label={resolve('transactions.dashboard.next_month')}
-              onClick={nextMonth}
-            />
+          <div className="flex flex-wrap items-end gap-2">
+            <PeriodSelector period={period} onChange={setPeriod} />
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                appearance="icon"
+                iconLeft="chevron-left"
+                aria-label={resolve('transactions.dashboard.previous_month')}
+                onClick={previousMonth}
+              />
+              <Button
+                type="button"
+                appearance="icon"
+                iconLeft="chevron-right"
+                aria-label={resolve('transactions.dashboard.next_month')}
+                onClick={nextMonth}
+              />
+            </div>
           </div>
         }
       />

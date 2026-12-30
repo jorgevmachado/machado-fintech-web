@@ -4,12 +4,17 @@ import { Button, Dropdown, IconSwitch, Input, Text, useTranslationResolver } fro
 
 import { FilterPill } from '@/src/components';
 
+import { PeriodSelector } from '../../../shared/period-selector';
 import {
   STATEMENT_GROUPINGS,
   STATEMENT_GROUPING_LABELS,
 } from '../../hooks/use-statement-preferences';
 
-import type { StatementGrouping, StatementView } from '../../hooks/use-statement-preferences';
+import type {
+  StatementGrouping,
+  StatementPeriod,
+  StatementView,
+} from '../../hooks/use-statement-preferences';
 
 export type StatementToolbarProps = {
   search: string;
@@ -25,6 +30,9 @@ export type StatementToolbarProps = {
   onViewChange: (view: StatementView) => void;
   /** Month total; `null` hides it while loading. */
   total: number | null;
+  /** Mês selecionado, exibido nos seletores de mês e ano. */
+  period: StatementPeriod | null;
+  onPeriodChange: (period: StatementPeriod) => void;
   onPreviousMonth: () => void;
   onNextMonth: () => void;
   onCreateSingle: () => void;
@@ -48,6 +56,8 @@ export default function StatementToolbar({
   view,
   onViewChange,
   total,
+  period,
+  onPeriodChange,
   onPreviousMonth,
   onNextMonth,
   onCreateSingle,
@@ -58,6 +68,7 @@ export default function StatementToolbar({
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <div className="flex items-center gap-2">
+        <PeriodSelector period={period} onChange={onPeriodChange} />
         <Button
           type="button"
           appearance="icon"
