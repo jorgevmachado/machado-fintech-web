@@ -18,6 +18,15 @@ export type SelectProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'size' |
     options: ReadonlyArray<BaseInputOptions>;
     placeholder?: string;
     /**
+     * Marca o campo como obrigatório para leitores de tela.
+     *
+     * O gatilho é um `<button>`, que não tem validação nativa nem aceita o
+     * atributo `required` do HTML — por isso o prop é consumido aqui e vira
+     * `aria-required`. A obrigatoriedade em si continua sendo validada pelo
+     * formulário que usa o componente.
+     */
+    required?: boolean;
+    /**
      * Mostra um campo de busca no topo da lista aberta. A lista é filtrada pelo
      * rótulo já traduzido, sem diferenciar maiúsculas nem acentos — é o que
      * torna listas longas (anos, contas) alcançáveis sem percorrer tudo.

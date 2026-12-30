@@ -58,6 +58,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(({
   searchable = false,
   searchPlaceholder,
   noResultsText = 'form.no_options',
+  required = false,
   ...props
 }, ref) => {
   const { resolve } = useTranslationResolver();
@@ -331,6 +332,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(({
               aria-controls={isOpen ? listboxId : undefined}
               aria-invalid={isInvalid || undefined}
               aria-busy={isLoading || undefined}
+              aria-required={required || undefined}
               className={`${wrapperClassName} text-left ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'} ${className ?? ''}`}
               onClick={() => {
                 // Sem guard de `isDisabled`: o `<button>` já está `disabled`, e

@@ -394,6 +394,54 @@ describe('<Select />', () => {
     );
   });
 
+  it('sets aria-required when the field is required', () => {
+    // O gatilho é um `<button>`: não existe `required` nativo nele, então a
+    // obrigatoriedade só chega ao leitor de tela por `aria-required`.
+    render(
+      <Select
+        name="pokemon"
+        value=""
+        options={options}
+        required
+        onChange={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('combobox')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+  });
+
+  it('does not set aria-required when the field is optional', () => {
+    render(
+      <Select
+        name="pokemon"
+        value=""
+        options={options}
+        onChange={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('combobox')).not.toHaveAttribute('aria-required');
+  });
+
+  it('does not leak the required prop as an invalid DOM attribute', () => {
+    // `required` num `<button>` não é válido no HTML; se vazar pelo spread,
+    // o React passa o atributo adiante e o TypeScript acusa no consumidor.
+    const { container } = render(
+      <Select
+        name="pokemon"
+        value=""
+        options={options}
+        required
+        onChange={jest.fn()}
+      />,
+    );
+
+    expect(container.querySelector('[required]')).not.toBeInTheDocument();
+  });
+
   it('does not set aria-invalid when valid', () => {
     render(
       <Select
@@ -1151,6 +1199,77 @@ describe('<Select />', () => {
       expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     });
 
+    it('moves the highlight backwards with ArrowUp in the search field', () => {
+      renderSearchable();
+
+      openList();
+      const search = screen.getByRole('searchbox');
+      const highlighted = 'bg-[color:var(--app-surface-muted,#f1f5f9)]';
+
+      // Duas descidas até Dezembro, uma subida de volta para Março.
+      fireEvent.keyDown(search, { key: 'ArrowDown' });
+      fireEvent.keyDown(search, { key: 'ArrowDown' });
+      expect(screen.getByRole('option', { name: 'Dezembro' })).toHaveClass(highlighted);
+
+      fireEvent.keyDown(search, { key: 'ArrowUp' });
+      expect(screen.getByRole('option', { name: 'Março' })).toHaveClass(highlighted);
+    });
+
+    it('does not select on Enter in the search field with nothing highlighted', () => {
+      // Sem valor selecionado, abrir não destaca ninguém: o Enter na busca
+      // não tem o que confirmar e a lista continua aberta.
+      const onChange = jest.fn();
+
+      render(
+        <Select
+          name="month"
+          value=""
+          options={months}
+          searchable
+          onChange={onChange}
+        />,
+      );
+
+      openList();
+      fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Enter' });
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+    });
+
+    it('falls back to the label as the search field name when no placeholder is given', () => {
+      render(
+        <Select
+          name="month"
+          label="Mês"
+          value="1"
+          options={months}
+          searchable
+          onChange={jest.fn()}
+        />,
+      );
+
+      openList();
+
+      expect(screen.getByRole('searchbox', { name: 'Mês' })).toBeInTheDocument();
+    });
+
+    it('falls back to the field name when neither placeholder nor label is given', () => {
+      render(
+        <Select
+          name="month"
+          value="1"
+          options={months}
+          searchable
+          onChange={jest.fn()}
+        />,
+      );
+
+      openList();
+
+      expect(screen.getByRole('searchbox', { name: 'month' })).toBeInTheDocument();
+    });
+
     it('closes the list on Escape typed in the search field', () => {
       const { onChange } = renderSearchable();
 
@@ -1158,6 +1277,44 @@ describe('<Select />', () => {
       fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' });
 
       expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('jumps to the first and last option with Home and End while searching', () => {
+      renderSearchable();
+
+      openList();
+      const search = screen.getByRole('searchbox');
+      const highlighted = 'bg-[color:var(--app-surface-muted,#f1f5f9)]';
+
+      // O destaque anda sobre a lista filtrada, não sobre a lista completa.
+      fireEvent.change(search, { target: { value: 'o' } });
+      fireEvent.keyDown(search, { key: 'End' });
+      expect(screen.getByRole('option', { name: 'Dezembro' })).toHaveClass(highlighted);
+
+      fireEvent.keyDown(search, { key: 'Home' });
+      expect(screen.getByRole('option', { name: 'Janeiro' })).toHaveClass(highlighted);
+    });
+
+    it('closes the list on Tab typed in the search field without selecting', () => {
+      const { onChange } = renderSearchable();
+
+      openList();
+      fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Tab' });
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('ignores unrelated keys typed in the search field', () => {
+      const { onChange } = renderSearchable();
+
+      openList();
+      const search = screen.getByRole('searchbox');
+      fireEvent.keyDown(search, { key: 'a' });
+
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+      expect(screen.getAllByRole('option')).toHaveLength(months.length);
       expect(onChange).not.toHaveBeenCalled();
     });
 
