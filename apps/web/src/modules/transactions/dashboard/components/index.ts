@@ -1,5 +1,7 @@
 export type { DashboardBreakdownChartProps } from './breakdown-chart/DashboardBreakdownChart';
 export { default as DashboardBreakdownChart } from './breakdown-chart/DashboardBreakdownChart';
+export type { DashboardFiltersPanelProps } from './filters-panel/DashboardFiltersPanel';
+export { default as DashboardFiltersPanel } from './filters-panel/DashboardFiltersPanel';
 export type { DashboardOnboardingProps } from './onboarding/DashboardOnboarding';
 export { default as DashboardOnboarding } from './onboarding/DashboardOnboarding';
 export type { DashboardPendingProps } from './pending/DashboardPending';

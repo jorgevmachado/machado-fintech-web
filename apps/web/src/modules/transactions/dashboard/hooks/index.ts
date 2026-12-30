@@ -1,4 +1,15 @@
 export type {
+  DashboardFilterName,
+  DashboardFilterOption,
+  DashboardFilters,
+  DashboardFiltersResult,
+} from './use-dashboard-filters';
+export {
+  filterDashboardEntries,
+  matchesDashboardFilters,
+  default as useDashboardFilters,
+} from './use-dashboard-filters';
+export type {
   DashboardOnboarding,
   DashboardOnboardingStatus,
 } from './use-dashboard-onboarding';

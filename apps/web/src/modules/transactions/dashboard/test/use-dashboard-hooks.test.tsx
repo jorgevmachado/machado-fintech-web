@@ -184,6 +184,49 @@ describe('useDashboardPeriod', () => {
 
     expect(setPeriod).toHaveBeenCalledWith({ year: new Date().getFullYear() + 1, month: 1 });
   });
+
+  it('requests the stored year right away, without waiting for the hydration gate', () => {
+    // `period` é gated e chega nulo no primeiro render do cliente; o período
+    // pedido não pode depender dele, senão o ano inteiro seria buscado duas vezes.
+    preferencesState = { ...preferencesState, period: null };
+
+    const { result } = renderHook(() => useDashboardPeriod());
+
+    expect(result.current.filters).toEqual({ start_date: '2026-01-01', end_date: '2026-12-31' });
+  });
+
+  it('shifts the stored year, not the label year, before the gate settles', () => {
+    preferencesState = { ...preferencesState, period: null };
+
+    const { result } = renderHook(() => useDashboardPeriod());
+
+    act(() => result.current.previousPeriod());
+
+    expect(setPeriod).toHaveBeenCalledWith({ year: 2025, month: 1 });
+  });
+
+  it('falls back to the current year when the stored date is malformed', () => {
+    const currentYear = new Date().getFullYear();
+    preferencesState = {
+      ...preferencesState,
+      period: null,
+      preferences: {
+        ...preferencesState.preferences,
+        filters: { ...preferencesState.preferences.filters, start_date: 'not-a-date' },
+      },
+    };
+
+    const { result } = renderHook(() => useDashboardPeriod());
+
+    expect(result.current.filters).toEqual({
+      start_date: `${currentYear}-01-01`,
+      end_date: `${currentYear}-12-31`,
+    });
+    expect(result.current.periodLabel).toBe(String(currentYear));
+
+    act(() => result.current.nextPeriod());
+    expect(setPeriod).toHaveBeenCalledWith({ year: currentYear + 1, month: 1 });
+  });
 });
 
 describe('useDashboardOnboarding', () => {

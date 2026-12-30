@@ -38,6 +38,19 @@ let onboardingState = {
   hasActiveCategories: false,
 };
 
+const clearFilters = jest.fn();
+const setFilter = jest.fn();
+
+/** Estado que o mock do hook de filtros devolve; os testes trocam os filtros por aqui. */
+let dashboardFiltersState = {
+  filters: {} as Record<string, string>,
+  setFilter,
+  clearFilters,
+  hasActiveFilters: false,
+  accounts: [] as Array<{ label: string; value: string }>,
+  categories: [] as Array<{ label: string; value: string }>,
+};
+
 jest.mock('@fintech/ui', () => {
   const actual = jest.requireActual('@fintech/ui');
 
@@ -75,6 +88,12 @@ jest.mock('@fintech/ui', () => {
 jest.mock('../hooks/use-dashboard-period', () => ({
   __esModule: true,
   default: () => periodState,
+}));
+
+jest.mock('../hooks/use-dashboard-filters', () => ({
+  __esModule: true,
+  ...jest.requireActual('../hooks/use-dashboard-filters'),
+  default: () => dashboardFiltersState,
 }));
 
 jest.mock('../../statement/hooks/use-statement', () => ({
@@ -123,6 +142,14 @@ beforeEach(() => {
     previousPeriod,
     nextPeriod,
     setPeriod,
+  };
+  dashboardFiltersState = {
+    filters: {},
+    setFilter,
+    clearFilters,
+    hasActiveFilters: false,
+    accounts: [],
+    categories: [],
   };
 });
 
@@ -338,4 +365,100 @@ describe('<MonthDashboardPage />', () => {
     expect(screen.getByText('transactions.dashboard.shortcuts.title')).toBeInTheDocument();
   });
 
+  it('keeps the filters panel closed until the filter button is pressed', () => {
+    render(<MonthDashboardPage />);
+
+    expect(screen.queryByRole('region', { name: 'transactions.dashboard.filters.title' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /transactions\.dashboard\.filters\.button/ }));
+
+    expect(screen.getByRole('region', { name: 'transactions.dashboard.filters.title' })).toBeInTheDocument();
+  });
+
+  it('closes the filters panel when the filter button is pressed again', () => {
+    render(<MonthDashboardPage />);
+
+    const button = screen.getByRole('button', { name: /transactions\.dashboard\.filters\.button/ });
+
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    expect(screen.queryByRole('region', { name: 'transactions.dashboard.filters.title' })).not.toBeInTheDocument();
+  });
+
+  it('reports the chosen direction through the filter setter', () => {
+    dashboardFiltersState = { ...dashboardFiltersState, filters: {} };
+
+    render(<MonthDashboardPage />);
+    fireEvent.click(screen.getByRole('button', { name: /transactions\.dashboard\.filters\.button/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'transactions.direction.in' }));
+
+    expect(setFilter).toHaveBeenCalledWith('direction', 'IN');
+  });
+
+  it('shows the active filter counter next to the filter button', () => {
+    dashboardFiltersState = { ...dashboardFiltersState, filters: { category_id: 'category-1' }, hasActiveFilters: true };
+
+    render(<MonthDashboardPage />);
+
+    expect(screen.getByRole('button', { name: /transactions\.dashboard\.filters\.button/ })).toHaveTextContent('1');
+  });
+
+  it('hides the counter when no filter is chosen', () => {
+    render(<MonthDashboardPage />);
+
+    expect(screen.getByRole('button', { name: /transactions\.dashboard\.filters\.button/ })).not.toHaveTextContent('1');
+  });
+
+  it('offers the account and category groups with the options it receives', () => {
+    dashboardFiltersState = {
+      ...dashboardFiltersState,
+      accounts: [{ label: 'Conta corrente', value: 'account-1' }],
+      categories: [{ label: 'Alimentação', value: 'category-1' }],
+    };
+
+    render(<MonthDashboardPage />);
+    fireEvent.click(screen.getByRole('button', { name: /transactions\.dashboard\.filters\.button/ }));
+
+    expect(screen.getByText('Conta corrente')).toBeInTheDocument();
+    expect(screen.getByText('Alimentação')).toBeInTheDocument();
+  });
+
+  it('clears every filter when the clear button is pressed', () => {
+    dashboardFiltersState = {
+      ...dashboardFiltersState,
+      filters: { account_id: 'account-1' },
+      hasActiveFilters: true,
+      accounts: [{ label: 'Conta corrente', value: 'account-1' }],
+    };
+
+    render(<MonthDashboardPage />);
+    fireEvent.click(screen.getByRole('button', { name: /transactions\.dashboard\.filters\.button/ }));
+    fireEvent.click(screen.getByText('transactions.dashboard.filters.clear'));
+
+    expect(clearFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it('filters the charts by the chosen category without another request', () => {
+    statementState = {
+      ...statementState,
+      entries: [
+        entry({ id: 'food', name: 'Mercado', value: 100, categoryName: 'Alimentação' }),
+        entry({ id: 'transport', name: 'Ônibus', value: 50, categoryName: 'Transporte' }),
+      ],
+    };
+    dashboardFiltersState = {
+      ...dashboardFiltersState,
+      filters: { category_id: 'category-food' },
+      hasActiveFilters: true,
+    };
+
+    render(<MonthDashboardPage />);
+
+    // O mock de `Statement` não carrega `category_id`, então nenhuma entrada
+    // passa: o gráfico de saídas fica vazio, provando que o filtro foi aplicado
+    // sobre as entradas e não sobre o resultado já calculado.
+    const donuts = screen.getAllByTestId('donut');
+    expect(donuts.map((donut) => donut.getAttribute('data-count'))).toEqual(['0', '0', '0']);
+  });
 });

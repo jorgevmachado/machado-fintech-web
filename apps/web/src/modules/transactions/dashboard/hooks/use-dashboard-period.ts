@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import useStatementPreferences, {
+  parseDateOnly,
   yearRange,
 } from '../../statement/hooks/use-statement-preferences';
 
@@ -43,18 +44,28 @@ export default function useDashboardPeriod(): DashboardPeriod {
   const { monthLabel, period, preferences, shiftPeriod, setPeriod } = useStatementPreferences();
   const [mode, setMode] = useState<DashboardMode>('year');
 
-  // O ano sai do período, não da data inicial: o mesmo `period` alimenta o
-  // seletor e o rótulo, e assim os dois nunca discordam.
-  const year = period?.year ?? new Date().getFullYear();
+  /**
+   * O ano do **período pedido** sai de `preferences`, que é lido do storage já
+   * no primeiro render, e não de `period`, que passa pelo gate de hidratação.
+   *
+   * Se o ano viesse de `period`, o servidor e o primeiro render do cliente
+   * pediriam o ano corrente e, logo após hidratar, o ano gravado: o extrato
+   * anual inteiro seria baixado duas vezes a cada reload.
+   */
+  const storedYear = parseDateOnly(preferences.filters.start_date)?.year;
 
   const filters = useMemo<TStatementFilter>(() => {
     if (mode === 'year') {
-      return yearRange(year);
+      return yearRange(storedYear ?? new Date().getFullYear());
     }
 
     // Em modo mês o par de datas do extrato já é o mês escolhido.
     return { start_date: preferences.filters.start_date, end_date: preferences.filters.end_date };
-  }, [mode, year, preferences.filters.start_date, preferences.filters.end_date]);
+  }, [mode, storedYear, preferences.filters.start_date, preferences.filters.end_date]);
+
+  // Rótulo e seletor seguem o gate: no servidor pintam o ano corrente e só
+  // depois assumem o período restaurado, sem divergir da hidratação.
+  const year = period?.year ?? storedYear ?? new Date().getFullYear();
 
   /** Avança o período de uma unidade do modo: um ano, ou um mês. */
   const shiftPeriodBy = useCallback(
@@ -64,11 +75,11 @@ export default function useDashboardPeriod(): DashboardPeriod {
         return;
       }
 
-      // O mês atual é preservado porque o modo ano não tem mês próprio para
-      // escolher; voltar ao mensal cai no mês em que o usuário estava.
-      setPeriod({ year: year + delta, month: period?.month ?? 1 });
+      // Parte do ano gravado, não do rótulo gated: um clique antes da
+      // hidratação assentar deslocaria a partir do ano errado.
+      setPeriod({ year: (storedYear ?? new Date().getFullYear()) + delta, month: period?.month ?? 1 });
     },
-    [mode, period?.month, setPeriod, shiftPeriod, year],
+    [mode, period?.month, setPeriod, shiftPeriod, storedYear],
   );
 
   const previousPeriod = useCallback(() => shiftPeriodBy(-1), [shiftPeriodBy]);

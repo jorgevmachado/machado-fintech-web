@@ -304,6 +304,17 @@
         "year": "Anual",
         "month": "Mensual"
       },
+      "filters": {
+        "title": "Filtros del panel",
+        "button": "Filtros",
+        "direction": "Dirección",
+        "account": "Cuenta",
+        "category": "Categoría",
+        "all": "Todas",
+        "all_accounts": "Todas las cuentas",
+        "all_categories": "Todas las categorías",
+        "clear": "Limpiar filtros"
+      },
       "truncated": "Este mes alcanzó el límite del extracto: los indicadores consideran las primeras entradas del mes.",
       "error": {
         "title": "No se pudo cargar el período.",

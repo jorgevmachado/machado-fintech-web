@@ -75,7 +75,7 @@ function toDateOnly(year: number, month: number, day: number): string {
 }
 
 /** Reads the year and the human month (1–12) out of a `YYYY-MM-DD` string, without a `Date`. */
-function parseDateOnly(value?: string): { year: number; month: number } | null {
+export function parseDateOnly(value?: string): { year: number; month: number } | null {
   const parts = (value ?? '').split('-');
   // `split` nunca devolve array vazio: o primeiro elemento existe sempre.
   const parsedYear = Number.parseInt(parts[0] as string, 10);

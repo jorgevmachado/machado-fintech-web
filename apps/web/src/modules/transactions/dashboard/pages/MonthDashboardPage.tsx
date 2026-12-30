@@ -1,4 +1,6 @@
 'use client';
+import { useMemo, useState } from 'react';
+
 import { Button, useTranslationResolver, useUI } from '@fintech/ui';
 
 import { FilterPill, PageSectionHeader } from '@/src/components';
@@ -8,10 +10,12 @@ import { cn } from '@/src/shared/temp-class-name';
 import { PeriodSelector } from '../../shared/period-selector';
 import useStatement from '../../statement/hooks/use-statement';
 import DashboardBreakdownChart from '../components/breakdown-chart/DashboardBreakdownChart';
+import DashboardFiltersPanel from '../components/filters-panel/DashboardFiltersPanel';
 import DashboardOnboarding from '../components/onboarding/DashboardOnboarding';
 import DashboardPending from '../components/pending/DashboardPending';
 import DashboardShortcuts from '../components/shortcuts/DashboardShortcuts';
 import DashboardSummary from '../components/summary/DashboardSummary';
+import useDashboardFilters, { filterDashboardEntries } from '../hooks/use-dashboard-filters';
 import useDashboardOnboarding from '../hooks/use-dashboard-onboarding';
 import useDashboardPeriod from '../hooks/use-dashboard-period';
 import { useDashboardSummary } from '../hooks/use-dashboard-summary';
@@ -38,6 +42,9 @@ const DASHBOARD_MODE_LABELS: Record<DashboardMode, string> = {
   year: 'transactions.dashboard.mode.year',
   month: 'transactions.dashboard.mode.month',
 };
+
+/** Id do painel de filtros, ligado ao botão que o abre por `aria-controls`. */
+const FILTERS_PANEL_ID = 'dashboard-filters-panel';
 
 function SkeletonBlock({ className }: { className: string }) {
   return (
@@ -89,11 +96,29 @@ export default function MonthDashboardPage() {
   } = useDashboardPeriod();
   const { entries, isLoading, error, refresh } = useStatement(filters);
   const onboarding = useDashboardOnboarding();
+  const {
+    filters: dashboardFilters,
+    setFilter,
+    clearFilters,
+    hasActiveFilters,
+    accounts,
+    categories,
+  } = useDashboardFilters();
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const { summary, pending, outflowByCategory, outflowByAccount, inflowByAccount } = useDashboardSummary(entries, {
+  // Os filtros são aplicados em memória: a página já carrega o período inteiro
+  // para os totais, então trocar de filtro não dispara requisição nova.
+  const filteredEntries = useMemo(
+    () => filterDashboardEntries(entries, dashboardFilters),
+    [entries, dashboardFilters],
+  );
+
+  const { summary, pending, outflowByCategory, outflowByAccount, inflowByAccount } = useDashboardSummary(filteredEntries, {
     unclassified: resolve('transactions.dashboard.chart.unclassified'),
     others: resolve('transactions.dashboard.chart.others'),
   });
+
+  const activeFilterCount = Object.keys(dashboardFilters).length;
 
   const isStatementReady = !isLoading && !error;
   const showOnboarding = onboarding.status === 'ready' && isStatementReady;
@@ -206,9 +231,37 @@ export default function MonthDashboardPage() {
                 onClick={nextPeriod}
               />
             </div>
+            <Button
+              type="button"
+              appearance="outline"
+              size="sm"
+              iconLeft="filter"
+              aria-expanded={filtersOpen}
+              aria-controls={filtersOpen ? FILTERS_PANEL_ID : undefined}
+              onClick={() => setFiltersOpen((open) => !open)}
+            >
+              {resolve('transactions.dashboard.filters.button')}
+              {hasActiveFilters ? (
+                <span className="min-w-5 rounded-full bg-[color:var(--app-accent-soft,#eff6ff)] px-1.5 text-center text-xs tabular-nums text-[color:var(--app-accent,#1d4ed8)]">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </Button>
           </div>
         }
       />
+
+      {filtersOpen ? (
+        <DashboardFiltersPanel
+          id={FILTERS_PANEL_ID}
+          filters={dashboardFilters}
+          accounts={accounts}
+          categories={categories}
+          hasActiveFilters={hasActiveFilters}
+          onFilterChange={setFilter}
+          onClearFilters={clearFilters}
+        />
+      ) : null}
 
       {showOnboarding ? (
         <DashboardOnboarding
