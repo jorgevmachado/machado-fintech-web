@@ -201,6 +201,86 @@ describe('groupStatementEntries by key', () => {
   });
 });
 
+describe('groupStatementEntries totals', () => {
+  it('sums inflows and outflows per account, so each group shows its own balance', () => {
+    const otherAccount = { ...account, id: 'account-2', name: 'Poupança' };
+    const groups = groupStatementEntries(
+      [
+        entry({ id: 'a', value: 100, direction: TransactionDirectionMap.IN }),
+        entry({ id: 'b', value: 40, direction: TransactionDirectionMap.OUT }),
+        entry({ id: 'c', value: 30, direction: TransactionDirectionMap.OUT }),
+        entry({ id: 'd', value: 500, direction: TransactionDirectionMap.IN, account: otherAccount }),
+      ],
+      'account',
+    );
+
+    expect(groups.find((group) => group.key === 'account-1')?.totals).toEqual({ inflow: 100, outflow: 70 });
+    expect(groups.find((group) => group.key === 'account-2')?.totals).toEqual({ inflow: 500, outflow: 0 });
+  });
+
+  it('sums inflows and outflows per category', () => {
+    const groups = groupStatementEntries(
+      [
+        entry({ id: 'a', value: 200, direction: TransactionDirectionMap.IN, category_name: 'Salário' }),
+        entry({ id: 'b', value: 80, direction: TransactionDirectionMap.OUT, category_name: 'Casa' }),
+        entry({ id: 'c', value: 20, direction: TransactionDirectionMap.OUT, category_name: 'Casa' }),
+      ],
+      'category',
+    );
+
+    expect(groups.find((group) => group.label === 'Salário')?.totals).toEqual({ inflow: 200, outflow: 0 });
+    expect(groups.find((group) => group.label === 'Casa')?.totals).toEqual({ inflow: 0, outflow: 100 });
+  });
+
+  it('sums the totals of each day when grouping by date', () => {
+    const groups = groupStatementEntries(
+      [
+        entry({ id: 'a', value: 100, direction: TransactionDirectionMap.IN }),
+        entry({ id: 'b', value: 25, direction: TransactionDirectionMap.OUT }),
+        entry({ id: 'c', value: 60, direction: TransactionDirectionMap.OUT, expected_on: new Date('2026-11-09T00:00:00.000Z') }),
+      ],
+      'date',
+    );
+
+    expect(groups[0]?.totals).toEqual({ inflow: 100, outflow: 25 });
+    expect(groups[1]?.totals).toEqual({ inflow: 0, outflow: 60 });
+  });
+
+  it('leaves canceled entries out of the totals but keeps them in the group', () => {
+    const groups = groupStatementEntries(
+      [
+        entry({ id: 'a', value: 100, direction: TransactionDirectionMap.IN }),
+        entry({ id: 'b', value: 999, direction: TransactionDirectionMap.OUT, status: TransactionStatusMap.CANCELED }),
+      ],
+      'account',
+    );
+
+    expect(groups[0]?.totals).toEqual({ inflow: 100, outflow: 0 });
+    expect(groups[0]?.items).toHaveLength(2);
+  });
+
+  it('counts pending and settled entries alike in the totals', () => {
+    const groups = groupStatementEntries(
+      [
+        entry({ id: 'a', value: 100, direction: TransactionDirectionMap.IN, status: TransactionStatusMap.PENDING }),
+        entry({ id: 'b', value: 150, direction: TransactionDirectionMap.IN, status: TransactionStatusMap.SETTLED }),
+      ],
+      'account',
+    );
+
+    expect(groups[0]?.totals).toEqual({ inflow: 250, outflow: 0 });
+  });
+
+  it('includes the unclassified group totals', () => {
+    const groups = groupStatementEntries(
+      [entry({ id: 'a', value: 30, direction: TransactionDirectionMap.OUT })],
+      'category',
+    );
+
+    expect(groups[0]).toMatchObject({ label: UNCLASSIFIED_GROUP_LABEL, totals: { inflow: 0, outflow: 30 } });
+  });
+});
+
 describe('monthRange', () => {
   it('returns the first and the last day of the month', () => {
     expect(monthRange(2026, 11)).toEqual({ start_date: '2026-11-01', end_date: '2026-11-30' });

@@ -49,7 +49,7 @@ function entry(overrides: Record<string, unknown> = {}): Statement {
 }
 
 function group(items: Statement[], overrides: Partial<StatementEntryGroup> = {}): StatementEntryGroup {
-  return { key: 'group-1', label: 'Grupo', items, ...overrides };
+  return { key: 'group-1', label: 'Grupo', items, totals: { inflow: 0, outflow: 0 }, ...overrides };
 }
 
 describe('StatementTable', () => {

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useAlert } from '@fintech/ui';
 
+import { TransactionDirectionMap, TransactionStatusMap } from '../../transaction/enum';
 import { Statement } from '../schemas';
 import { statementBffService } from '../services/bff';
 
@@ -12,10 +13,14 @@ const messagePrefix = 'transactions.statement';
 
 export type StatementGrouping = 'date' | 'account' | 'category' | 'subcategory';
 
+/** Somas do grupo, sempre positivas: o sentido mora no campo, não no sinal. */
+export type StatementGroupTotals = { inflow: number; outflow: number };
+
 export type StatementEntryGroup = {
   key: string;
   label: string;
   items: Statement[];
+  totals: StatementGroupTotals;
 };
 
 type KeyedGrouping = Exclude<StatementGrouping, 'date'>;
@@ -60,6 +65,24 @@ function sameDay(left?: Date, right?: Date): boolean {
   );
 }
 
+function emptyTotals(): StatementGroupTotals {
+  return { inflow: 0, outflow: 0 };
+}
+
+/**
+ * Soma uma entrada no acumulado do grupo. Cancelada não entra em total nenhum —
+ * a mesma regra de `summarizeMonth`, para cabeçalho e dashboard contarem igual.
+ */
+function addToTotals(totals: StatementGroupTotals, entry: Statement): void {
+  if (entry.status === TransactionStatusMap.CANCELED) return;
+
+  if (entry.direction === TransactionDirectionMap.IN) {
+    totals.inflow += entry.value;
+  } else {
+    totals.outflow += entry.value;
+  }
+}
+
 function groupByDate(items: Statement[]): StatementEntryGroup[] {
   const groups: StatementEntryGroup[] = [];
 
@@ -73,8 +96,11 @@ function groupByDate(items: Statement[]): StatementEntryGroup[] {
         key: `${entry.expected_on.toISOString()}#${groups.length}`,
         label: formatDayLabel(entry.expected_on),
         items: [entry],
+        totals: emptyTotals(),
       });
     }
+
+    addToTotals(groups.at(-1)!.totals, entry);
   }
 
   return groups;
@@ -105,20 +131,25 @@ function groupByKey(items: Statement[], grouping: KeyedGrouping): StatementEntry
     key: UNCLASSIFIED_GROUP_KEY,
     label: UNCLASSIFIED_GROUP_LABEL,
     items: [],
+    totals: emptyTotals(),
   };
 
   for (const entry of items) {
     const resolved = resolveGroup(entry, grouping);
     if (!resolved) {
       unclassified.items.push(entry);
+      addToTotals(unclassified.totals, entry);
       continue;
     }
 
     const group = groups.get(resolved.key);
     if (group) {
       group.items.push(entry);
+      addToTotals(group.totals, entry);
     } else {
-      groups.set(resolved.key, { ...resolved, items: [entry] });
+      const created: StatementEntryGroup = { ...resolved, items: [entry], totals: emptyTotals() };
+      addToTotals(created.totals, entry);
+      groups.set(resolved.key, created);
     }
   }
 

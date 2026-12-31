@@ -223,6 +223,10 @@
       "series_of": "{{name}}",
       "counter_one": "transação",
       "counter_other": "transações",
+      "totals": {
+        "inflow": "Entradas",
+        "outflow": "Saídas"
+      },
       "empty": {
         "title": "Nenhuma transação em {{month}}",
         "filters": "Nenhuma transação do mês atende aos filtros aplicados. Ajuste ou limpe os filtros para ver mais lançamentos.",

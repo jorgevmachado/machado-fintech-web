@@ -15,6 +15,7 @@ import {
 
 import { formatClassification, formatDateOnly } from '../../hooks/use-statement';
 import GroupCount from '../group-count/GroupCount';
+import GroupTotals from '../group-totals/GroupTotals';
 import RecurrenceSign from '../recurrence-sign/RecurrenceSign';
 import SettleToggleButton from '../settle-toggle-button/SettleToggleButton';
 import TransactionAmount from '../transaction-amount/TransactionAmount';
@@ -75,9 +76,10 @@ export default function StatementTable({ groups, grouping, togglingId, onToggleS
           <Fragment key={group.key}>
             <TableRow className="bg-[color:var(--app-surface-muted,#f1f5f9)] hover:bg-[color:var(--app-surface-muted,#f1f5f9)]">
               <TableCell colSpan={columnCount} className="px-3 py-2">
-                <div className="flex items-center gap-2 text-xs font-medium text-[color:var(--app-text-muted,#64748b)]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[color:var(--app-text-muted,#64748b)]">
                   <span className="text-[color:var(--app-text-subtle,#475569)]">{group.label}</span>
                   <GroupCount count={group.items.length} />
+                  <GroupTotals totals={group.totals} className="ml-auto" />
                 </div>
               </TableCell>
             </TableRow>

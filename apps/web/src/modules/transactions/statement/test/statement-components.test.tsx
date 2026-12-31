@@ -5,6 +5,7 @@ import { Money } from '@fintech/shared';
 import { TransactionDirectionMap, TransactionStatusMap } from '../../transaction/enum';
 import { TransactionFrequencyUnitMap, TransactionKindMap } from '../../transaction-series/enum';
 import GroupCount from '../components/group-count/GroupCount';
+import GroupTotals from '../components/group-totals/GroupTotals';
 import RecurrenceSign from '../components/recurrence-sign/RecurrenceSign';
 import SeriesOriginSection from '../components/series-origin-section/SeriesOriginSection';
 import SettleToggleButton from '../components/settle-toggle-button/SettleToggleButton';
@@ -82,6 +83,31 @@ describe('GroupCount', () => {
     render(<GroupCount count={2} />);
 
     expect(screen.getByText('transactions.statement.counter_other')).toBeTruthy();
+  });
+});
+
+describe('GroupTotals', () => {
+  it('renders both sides with their labels and signs', () => {
+    render(<GroupTotals totals={{ inflow: 1200, outflow: 350.5 }} />);
+
+    expect(screen.getByText('transactions.statement.totals.inflow')).toBeTruthy();
+    expect(screen.getByText('transactions.statement.totals.outflow')).toBeTruthy();
+    expect(screen.getByText(/\+/)).toBeTruthy();
+    expect(screen.getByText(/1\.200,00/)).toBeTruthy();
+    expect(screen.getByText(/350,50/)).toBeTruthy();
+  });
+
+  it('hides the side that is zero, for the direction filter', () => {
+    render(<GroupTotals totals={{ inflow: 1200, outflow: 0 }} />);
+
+    expect(screen.getByText('transactions.statement.totals.inflow')).toBeTruthy();
+    expect(screen.queryByText('transactions.statement.totals.outflow')).toBeNull();
+  });
+
+  it('renders nothing when the group has no countable entry', () => {
+    const { container } = render(<GroupTotals totals={{ inflow: 0, outflow: 0 }} />);
+
+    expect(container).toBeEmptyDOMElement();
   });
 });
 

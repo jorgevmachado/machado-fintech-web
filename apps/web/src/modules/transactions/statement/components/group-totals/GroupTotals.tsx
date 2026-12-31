@@ -1,0 +1,58 @@
+'use client';
+import { useTranslationResolver, useUI } from '@fintech/ui';
+
+import { cn } from '@/src/shared/temp-class-name';
+
+import { formatCurrency } from '../transaction-amount/TransactionAmount';
+
+import type { StatementGroupTotals } from '../../hooks/use-statement';
+
+type GroupTotalsProps = {
+  totals: StatementGroupTotals;
+  className?: string;
+};
+
+/**
+ * Entradas e saídas do grupo no cabeçalho da lista. Um lado zerado não aparece:
+ * com o filtro de direção ativo só um deles faz sentido. O sinal fica na cor e
+ * no `+`/`−`, para a leitura não depender só da cor.
+ */
+export default function GroupTotals({ totals, className }: GroupTotalsProps) {
+  const { resolve } = useTranslationResolver();
+  const { locale } = useUI();
+
+  const sides = [
+    {
+      key: 'inflow',
+      value: totals.inflow,
+      label: resolve('transactions.statement.totals.inflow'),
+      sign: '+',
+      className: 'text-[color:var(--app-positive,#059669)]',
+    },
+    {
+      key: 'outflow',
+      value: totals.outflow,
+      label: resolve('transactions.statement.totals.outflow'),
+      sign: '−',
+      className: 'text-[color:var(--app-negative,#dc2626)]',
+    },
+  ].filter((side) => side.value > 0);
+
+  if (sides.length === 0) return null;
+
+  return (
+    <span
+      className={cn([
+        'inline-flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] tabular-nums',
+        className ?? '',
+      ])}
+    >
+      {sides.map((side) => (
+        <span key={side.key} className={cn(['whitespace-nowrap font-medium', side.className])}>
+          <span className="font-normal opacity-80">{side.label}</span> {side.sign}{' '}
+          {formatCurrency(side.value, locale)}
+        </span>
+      ))}
+    </span>
+  );
+}

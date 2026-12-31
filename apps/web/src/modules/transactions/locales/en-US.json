@@ -223,6 +223,10 @@
       "series_of": "{{name}}",
       "counter_one": "transaction",
       "counter_other": "transactions",
+      "totals": {
+        "inflow": "Inflows",
+        "outflow": "Outflows"
+      },
       "empty": {
         "title": "No transactions in {{month}}",
         "filters": "No transaction in the month matches the applied filters. Adjust or clear the filters to see more entries.",

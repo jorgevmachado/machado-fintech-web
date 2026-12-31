@@ -8,6 +8,7 @@ import { Card } from '@/src/components';
 
 import { formatClassification, formatDateOnly } from '../../hooks/use-statement';
 import GroupCount from '../group-count/GroupCount';
+import GroupTotals from '../group-totals/GroupTotals';
 import RecurrenceSign from '../recurrence-sign/RecurrenceSign';
 import SettleToggleButton from '../settle-toggle-button/SettleToggleButton';
 import { openOnActivationKey } from '../table/StatementTable';
@@ -33,9 +34,10 @@ export default function StatementCards({ groups, togglingId, onToggleSettled, on
     <div className="space-y-6">
       {groups.map((group) => (
         <section key={group.key} aria-label={group.label} className="space-y-2">
-          <h3 className="flex items-center gap-2 px-1 text-xs font-medium text-[color:var(--app-text-muted,#64748b)]">
+          <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs font-medium text-[color:var(--app-text-muted,#64748b)]">
             <span className="text-[color:var(--app-text-subtle,#475569)]">{group.label}</span>
             <GroupCount count={group.items.length} />
+            <GroupTotals totals={group.totals} className="ml-auto" />
           </h3>
 
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
