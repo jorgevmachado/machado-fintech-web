@@ -98,10 +98,12 @@ export function summarizeMonth(entries: Statement[]): MonthSummary {
     activeCount += 1;
     if (isSettled) settledCount += 1;
 
+    // Direção desconhecida fica fora dos dois lados, a mesma regra de
+    // `addToTotals` no extrato: somar no lado errado é pior do que não somar.
     if (entry.direction === TransactionDirectionMap.IN) {
       inflow += entry.value;
       if (isSettled) settledInflow += entry.value;
-    } else {
+    } else if (entry.direction === TransactionDirectionMap.OUT) {
       outflow += entry.value;
       if (isSettled) settledOutflow += entry.value;
     }

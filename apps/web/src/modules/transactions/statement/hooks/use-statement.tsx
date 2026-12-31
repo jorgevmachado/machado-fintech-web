@@ -13,7 +13,11 @@ const messagePrefix = 'transactions.statement';
 
 export type StatementGrouping = 'date' | 'account' | 'category' | 'subcategory';
 
-/** Somas do grupo, sempre positivas: o sentido mora no campo, não no sinal. */
+/**
+ * Somas do grupo por direção. O sentido mora no campo (`inflow`/`outflow`), não
+ * no sinal, então um valor negativo só aparece se a própria entrada vier
+ * negativa da API — o cabeçalho renderiza o módulo e mantém o `+`/`-` do lado.
+ */
 export type StatementGroupTotals = { inflow: number; outflow: number };
 
 export type StatementEntryGroup = {

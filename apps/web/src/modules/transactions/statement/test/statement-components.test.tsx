@@ -109,6 +109,30 @@ describe('GroupTotals', () => {
 
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('renders a negative total without duplicating the sign', () => {
+    // `formatCurrency` já emite o sinal do número; o `-` do lado é o da saída.
+    render(<GroupTotals totals={{ inflow: 0, outflow: -40 }} />);
+
+    expect(screen.getByText(/350|40,00/)).toBeTruthy();
+    expect(screen.queryByText(/-\s*-/)).toBeNull();
+  });
+
+  it('hides a total that is not a finite number', () => {
+    const { container } = render(
+      <GroupTotals totals={{ inflow: Number.NaN, outflow: Number.POSITIVE_INFINITY }} />,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('keeps a negative inflow on the inflow side, in module', () => {
+    render(<GroupTotals totals={{ inflow: -100, outflow: 0 }} />);
+
+    expect(screen.getByText('transactions.statement.totals.inflow')).toBeTruthy();
+    expect(screen.queryByText('transactions.statement.totals.outflow')).toBeNull();
+    expect(screen.queryByText(/-\s*-/)).toBeNull();
+  });
 });
 
 describe('TransactionAmount', () => {

@@ -27,14 +27,20 @@ export class Money extends ValueObject<string | number, MoneyConfig>{
     'es-UE': 'EUR',
   };
   /**
-   * `Intl.NumberFormat` custa ~22 µs por construção; uma lista de extrato chama
-   * `format` uma vez por linha. O cache é por combinação de opções (não por
-   * valor), então o número de entradas é limitado pelo punhado de locales e
-   * formatos que a aplicação usa.
+   * `Intl.NumberFormat` custa 12-15 µs por construção (Node 26, aquecido) e
+   * ~0.6 µs por `format`; uma lista de extrato chama `format` uma vez por
+   * linha. O cache é por combinação de opções (não por valor), então o número
+   * de entradas é limitado pelo punhado de locales e formatos que a aplicação
+   * usa — hoje 12 no pior caso, um por locale.
    */
   private static readonly FORMATTERS = new Map<string, Intl.NumberFormat>();
   private readonly _formatted: string;
   private readonly _value: number;
+
+  /** Esvazia o cache de formatters. Existe para os testes medirem construção. */
+  public static resetFormatters(): void {
+    Money.FORMATTERS.clear();
+  }
 
   constructor(value: string | number, config?: MoneyConfig) {
 

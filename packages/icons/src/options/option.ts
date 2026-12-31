@@ -13,6 +13,7 @@ export const OIcon = [
    'fire',
    'show',
    'user',
+   'users',
    'dots',
    'edit',
    'lamp',
@@ -89,6 +90,7 @@ export const OIcon = [
    'confirm',
    'warning',
    'expense',
+   'briefcase',
    'building',
    'landmark',
    'user-tie',
@@ -141,6 +143,7 @@ export const OIcon = [
    'charging-station',
    'arrow-down-outline',
    'fire-extinguisher',
+   'money-bill-wave',
    'wifi',
    'wrench',
    'utensils',
@@ -169,6 +172,8 @@ export const OIcon = [
    'percent',
    'gift',
    'cake-candles',
+  'hand-holding-dollar',
+  'coins'
 ] as const;
 
 export const OIconGroup = [

@@ -97,6 +97,8 @@ describe('StatementTable', () => {
 
     expect(screen.getByText('transactions.statement.totals.inflow')).toBeTruthy();
     expect(screen.getByText('transactions.statement.totals.outflow')).toBeTruthy();
+    expect(screen.getByText(/1\.200,00/)).toBeTruthy();
+    expect(screen.getByText(/350,50/)).toBeTruthy();
   });
 
   it('omits the totals of a group whose entries are all canceled', () => {
@@ -112,6 +114,7 @@ describe('StatementTable', () => {
 
     // O grupo continua listado, com a contagem, mas sem total para somar.
     expect(screen.getByText('Grupo')).toBeTruthy();
+    expect(screen.getByText('transactions.statement.counter_one')).toBeTruthy();
     expect(screen.queryByText('transactions.statement.totals.inflow')).toBeNull();
     expect(screen.queryByText('transactions.statement.totals.outflow')).toBeNull();
   });
@@ -225,6 +228,7 @@ describe('StatementCards', () => {
     );
 
     expect(screen.getByText('transactions.statement.totals.outflow')).toBeTruthy();
+    expect(screen.getByText(/350,50/)).toBeTruthy();
     expect(screen.queryByText('transactions.statement.totals.inflow')).toBeNull();
   });
 

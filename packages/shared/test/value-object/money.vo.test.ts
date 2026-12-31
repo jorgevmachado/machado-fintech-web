@@ -80,19 +80,29 @@ describe('Money', () => {
   })
 
   test('should reuse the formatter between values of the same locale', () => {
-    // Combinação inédita no arquivo: o cache é estático e já pode estar aquecido
-    // pelos testes anteriores, então medir a construção só funciona assim.
-    const config = { locale: 'pt-BR', notation: 'compact' } as const;
+    // O cache é estático: sem reset, o resultado depende da ordem dos testes.
+    Money.resetFormatters();
     const construct = jest.spyOn(Intl, 'NumberFormat');
-    const callsBefore = construct.mock.calls.length;
 
-    const first = Money.tryCreate(1500, config);
-    const second = Money.tryCreate(2500, config);
+    const first = Money.tryCreate(10, { locale: 'pt-BR' });
+    const second = Money.tryCreate(20, { locale: 'pt-BR' });
 
-    expect(first.isOk).toBeTruthy();
-    expect(second.isOk).toBeTruthy();
-    expect(first.instance.formatted).not.toBe(second.instance.formatted);
-    expect(construct.mock.calls.length - callsBefore).toBe(1);
+    expect(first.instance.formatted).toBe('R$ 10,00');
+    expect(second.instance.formatted).toBe('R$ 20,00');
+    expect(construct.mock.calls.length).toBe(1);
+
+    construct.mockRestore();
+  })
+
+  test('should keep a separate formatter per fraction digits', () => {
+    Money.resetFormatters();
+    const construct = jest.spyOn(Intl, 'NumberFormat');
+
+    const withCents = Money.tryCreate(10.5, { locale: 'pt-BR', minimumFractionDigits: 2 });
+    const withoutCents = Money.tryCreate(10.5, { locale: 'pt-BR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+    expect(withCents.instance.formatted).not.toBe(withoutCents.instance.formatted);
+    expect(construct.mock.calls.length).toBe(2);
 
     construct.mockRestore();
   })

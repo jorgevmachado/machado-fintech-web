@@ -104,6 +104,19 @@ describe('summarizeMonth', () => {
     });
   });
 
+  it('leaves an unknown direction out of both totals', () => {
+    const summary = summarizeMonth([
+      entry({ id: 'in', value: 100, direction: TransactionDirectionMap.IN }),
+      entry({ id: 'out', value: 40 }),
+      entry({ id: 'unknown', value: 999, direction: 'SIDEWAYS' as never }),
+    ]);
+
+    // Somar no lado errado é pior do que não somar.
+    expect(summary.inflow).toBe(100);
+    expect(summary.outflow).toBe(40);
+    expect(summary.activeCount).toBe(3);
+  });
+
   it('leaves canceled entries out of every total and count', () => {
     const summary = summarizeMonth([
       entry({ id: 'canceled', value: 900, status: TransactionStatusMap.CANCELED }),

@@ -18,11 +18,16 @@ export type GroupTotalsProps = {
  * no `+`/`-`, para a leitura não depender só da cor.
  *
  * Tom `-strong` e sem `opacity-80`: em 11px sobre `--app-surface-muted` o tom
- * normal com transparência cai para ~2.7:1, abaixo de AA. Mesmo critério do
- * `Alert` (`packages/ui/src/components/alert/Alert.tsx:68`).
+ * normal com transparência cai para ~2.7:1, abaixo de AA. Os tokens estão em
+ * `packages/theme/src/tokens.css`; o precedente do mesmo critério é
+ * `packages/theme/src/alert/alert.ts`.
  *
  * O sinal é o hífen, igual ao `TransactionAmount`, para o cabeçalho e as linhas
- * alinharem em `tabular-nums`.
+ * alinharem em `tabular-nums`. O valor é formatado em módulo: `formatCurrency`
+ * já emite o sinal do próprio número, e um total negativo (entrada negativa,
+ * saída negativa) renderizaria `- -R$ 40,00`.
+ *
+ * Um total não finito é descartado em vez de virar `R$ NaN` na tela.
  */
 export default function GroupTotals({ totals, className }: GroupTotalsProps) {
   const { resolve } = useTranslationResolver();
@@ -43,7 +48,7 @@ export default function GroupTotals({ totals, className }: GroupTotalsProps) {
       sign: '-',
       className: 'text-[color:var(--app-negative-strong,#991b1b)]',
     },
-  ].filter((side) => side.value !== 0);
+  ].filter((side) => Number.isFinite(side.value) && side.value !== 0);
 
   if (sides.length === 0) return null;
 
@@ -57,7 +62,7 @@ export default function GroupTotals({ totals, className }: GroupTotalsProps) {
       {sides.map((side) => (
         <span key={side.key} className={cn(['whitespace-nowrap font-medium', side.className])}>
           <span className="font-normal">{side.label}</span> {side.sign}{' '}
-          {formatCurrency(side.value, locale)}
+          {formatCurrency(Math.abs(side.value), locale)}
         </span>
       ))}
     </span>
