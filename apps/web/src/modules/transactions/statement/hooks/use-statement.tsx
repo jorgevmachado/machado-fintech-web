@@ -72,13 +72,16 @@ function emptyTotals(): StatementGroupTotals {
 /**
  * Soma uma entrada no acumulado do grupo. Cancelada não entra em total nenhum —
  * a mesma regra de `summarizeMonth`, para cabeçalho e dashboard contarem igual.
+ *
+ * Uma direção desconhecida fica fora dos dois lados: em número financeiro o
+ * seguro é não somar do que somar no lado errado.
  */
 function addToTotals(totals: StatementGroupTotals, entry: Statement): void {
   if (entry.status === TransactionStatusMap.CANCELED) return;
 
   if (entry.direction === TransactionDirectionMap.IN) {
     totals.inflow += entry.value;
-  } else {
+  } else if (entry.direction === TransactionDirectionMap.OUT) {
     totals.outflow += entry.value;
   }
 }
@@ -88,19 +91,23 @@ function groupByDate(items: Statement[]): StatementEntryGroup[] {
 
   for (const entry of items) {
     const lastGroup = groups.at(-1);
-    if (lastGroup && sameDay(lastGroup.items[0]?.expected_on, entry.expected_on)) {
-      lastGroup.items.push(entry);
-    } else {
-      groups.push({
-        // O índice mantém as chaves únicas mesmo se um dia aparecer duas vezes.
-        key: `${entry.expected_on.toISOString()}#${groups.length}`,
-        label: formatDayLabel(entry.expected_on),
-        items: [entry],
-        totals: emptyTotals(),
-      });
-    }
+    const opensDay = !lastGroup || !sameDay(lastGroup.items[0]?.expected_on, entry.expected_on);
+    // Referência do grupo que recebe a entrada: o novo quando o dia abre, o
+    // último quando ele continua. Evita repetir `at(-1)` e o `!` a cada item.
+    const current = opensDay
+      ? {
+          // O índice mantém as chaves únicas mesmo se um dia aparecer duas vezes.
+          key: `${entry.expected_on.toISOString()}#${groups.length}`,
+          label: formatDayLabel(entry.expected_on),
+          items: [entry],
+          totals: emptyTotals(),
+        }
+      : lastGroup;
 
-    addToTotals(groups.at(-1)!.totals, entry);
+    if (opensDay) groups.push(current);
+    else current.items.push(entry);
+
+    addToTotals(current.totals, entry);
   }
 
   return groups;

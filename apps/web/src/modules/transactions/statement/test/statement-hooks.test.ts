@@ -279,6 +279,45 @@ describe('groupStatementEntries totals', () => {
 
     expect(groups[0]).toMatchObject({ label: UNCLASSIFIED_GROUP_LABEL, totals: { inflow: 0, outflow: 30 } });
   });
+
+  it('leaves an unknown direction out of both sides instead of guessing an outflow', () => {
+    const groups = groupStatementEntries(
+      [
+        entry({ id: 'a', value: 100, direction: TransactionDirectionMap.IN }),
+        // A API garante IN/OUT, mas somar no lado errado é pior do que não somar.
+        entry({ id: 'b', value: 999, direction: 'SIDEWAYS' as never }),
+      ],
+      'account',
+    );
+
+    expect(groups[0]?.totals).toEqual({ inflow: 100, outflow: 0 });
+  });
+
+  it('keeps a negative value in the side it belongs to instead of dropping it', () => {
+    const groups = groupStatementEntries(
+      [
+        entry({ id: 'a', value: 100, direction: TransactionDirectionMap.IN }),
+        entry({ id: 'b', value: -40, direction: TransactionDirectionMap.OUT }),
+      ],
+      'account',
+    );
+
+    expect(groups[0]?.totals).toEqual({ inflow: 100, outflow: -40 });
+  });
+
+  it('totals a group made only of canceled entries as zero', () => {
+    const groups = groupStatementEntries(
+      [
+        entry({ id: 'a', value: 100, status: TransactionStatusMap.CANCELED }),
+        entry({ id: 'b', value: 70, status: TransactionStatusMap.CANCELED }),
+      ],
+      'date',
+    );
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.totals).toEqual({ inflow: 0, outflow: 0 });
+    expect(groups[0]?.items).toHaveLength(2);
+  });
 });
 
 describe('monthRange', () => {

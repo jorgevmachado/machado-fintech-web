@@ -1,4 +1,4 @@
-export type { StatementEntryGroup, StatementGrouping } from './use-statement';
+export type { StatementEntryGroup, StatementGrouping, StatementGroupTotals } from './use-statement';
 export {
   formatClassification,
   formatDateOnly,

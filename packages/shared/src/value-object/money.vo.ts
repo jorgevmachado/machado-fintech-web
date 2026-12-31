@@ -26,6 +26,13 @@ export class Money extends ValueObject<string | number, MoneyConfig>{
     'pt-BR': 'BRL',
     'es-UE': 'EUR',
   };
+  /**
+   * `Intl.NumberFormat` custa ~22 µs por construção; uma lista de extrato chama
+   * `format` uma vez por linha. O cache é por combinação de opções (não por
+   * valor), então o número de entradas é limitado pelo punhado de locales e
+   * formatos que a aplicação usa.
+   */
+  private static readonly FORMATTERS = new Map<string, Intl.NumberFormat>();
   private readonly _formatted: string;
   private readonly _value: number;
 
@@ -83,14 +90,26 @@ export class Money extends ValueObject<string | number, MoneyConfig>{
     if(!currency) {
       throw new Error(Money.INVALID_MONEY_LOCALE);
     }
-    return new Intl
-    .NumberFormat(locale, {
+    const key = `${locale}|${currency}|${config.notation ?? ''}|${minimumFractionDigits}|${maximumFractionDigits}`;
+    const formatter = Money.FORMATTERS.get(key) ?? Money.buildFormatter(key, locale, currency, config);
+    return formatter.format(value).replace(regex, ' ');
+  }
+
+  /** Constrói o `Intl.NumberFormat` uma vez por combinação e o guarda no cache. */
+  private static buildFormatter(
+    key: string,
+    locale: MoneyLocale,
+    currency: string,
+    config: MoneyConfig
+  ): Intl.NumberFormat {
+    const formatter = new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
       notation: config.notation,
-      minimumFractionDigits,
-      maximumFractionDigits
-    }).format(value)
-    .replace(regex, ' ');
+      minimumFractionDigits: config.minimumFractionDigits ?? Money.DEFAULT_MINIMUM_FRACTION_DIGITS,
+      maximumFractionDigits: config.maximumFractionDigits ?? Money.DEFAULT_MAXIMUM_FRACTION_DIGITS
+    });
+    Money.FORMATTERS.set(key, formatter);
+    return formatter;
   }
 }

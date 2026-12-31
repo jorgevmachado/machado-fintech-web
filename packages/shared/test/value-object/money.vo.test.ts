@@ -79,4 +79,28 @@ describe('Money', () => {
     expect(result.instance.valueNumber).toBe(100);
   })
 
+  test('should reuse the formatter between values of the same locale', () => {
+    // Combinação inédita no arquivo: o cache é estático e já pode estar aquecido
+    // pelos testes anteriores, então medir a construção só funciona assim.
+    const config = { locale: 'pt-BR', notation: 'compact' } as const;
+    const construct = jest.spyOn(Intl, 'NumberFormat');
+    const callsBefore = construct.mock.calls.length;
+
+    const first = Money.tryCreate(1500, config);
+    const second = Money.tryCreate(2500, config);
+
+    expect(first.isOk).toBeTruthy();
+    expect(second.isOk).toBeTruthy();
+    expect(first.instance.formatted).not.toBe(second.instance.formatted);
+    expect(construct.mock.calls.length - callsBefore).toBe(1);
+
+    construct.mockRestore();
+  })
+
+  test('should keep a separate formatter per locale', () => {
+    expect(Money.tryCreate(10, { locale: 'pt-BR' }).instance.formatted).toBe('R$ 10,00');
+    expect(Money.tryCreate(10, { locale: 'en-US' }).instance.formatted).toBe('$10.00');
+    expect(Money.tryCreate(10, { locale: 'es-UE' }).instance.formatted).toBe('10,00 €');
+  })
+
 })

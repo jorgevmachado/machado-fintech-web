@@ -3,6 +3,7 @@ export { default as StatementCards } from './card/StatementCard';
 export type { StatementFiltersPanelProps } from './filters-panel/StatementFiltersPanel';
 export { default as StatementFiltersPanel } from './filters-panel/StatementFiltersPanel';
 export { default as GroupCount } from './group-count/GroupCount';
+export type { GroupTotalsProps } from './group-totals/GroupTotals';
 export { default as GroupTotals } from './group-totals/GroupTotals';
 export { default as RecurrenceSign } from './recurrence-sign/RecurrenceSign';
 export { default as SeriesOriginSection } from './series-origin-section/SeriesOriginSection';

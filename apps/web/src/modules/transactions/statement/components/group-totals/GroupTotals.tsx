@@ -7,7 +7,7 @@ import { formatCurrency } from '../transaction-amount/TransactionAmount';
 
 import type { StatementGroupTotals } from '../../hooks/use-statement';
 
-type GroupTotalsProps = {
+export type GroupTotalsProps = {
   totals: StatementGroupTotals;
   className?: string;
 };
@@ -15,7 +15,14 @@ type GroupTotalsProps = {
 /**
  * Entradas e saídas do grupo no cabeçalho da lista. Um lado zerado não aparece:
  * com o filtro de direção ativo só um deles faz sentido. O sinal fica na cor e
- * no `+`/`−`, para a leitura não depender só da cor.
+ * no `+`/`-`, para a leitura não depender só da cor.
+ *
+ * Tom `-strong` e sem `opacity-80`: em 11px sobre `--app-surface-muted` o tom
+ * normal com transparência cai para ~2.7:1, abaixo de AA. Mesmo critério do
+ * `Alert` (`packages/ui/src/components/alert/Alert.tsx:68`).
+ *
+ * O sinal é o hífen, igual ao `TransactionAmount`, para o cabeçalho e as linhas
+ * alinharem em `tabular-nums`.
  */
 export default function GroupTotals({ totals, className }: GroupTotalsProps) {
   const { resolve } = useTranslationResolver();
@@ -27,16 +34,16 @@ export default function GroupTotals({ totals, className }: GroupTotalsProps) {
       value: totals.inflow,
       label: resolve('transactions.statement.totals.inflow'),
       sign: '+',
-      className: 'text-[color:var(--app-positive,#059669)]',
+      className: 'text-[color:var(--app-positive-strong,#065f46)]',
     },
     {
       key: 'outflow',
       value: totals.outflow,
       label: resolve('transactions.statement.totals.outflow'),
-      sign: '−',
-      className: 'text-[color:var(--app-negative,#dc2626)]',
+      sign: '-',
+      className: 'text-[color:var(--app-negative-strong,#991b1b)]',
     },
-  ].filter((side) => side.value > 0);
+  ].filter((side) => side.value !== 0);
 
   if (sides.length === 0) return null;
 
@@ -49,7 +56,7 @@ export default function GroupTotals({ totals, className }: GroupTotalsProps) {
     >
       {sides.map((side) => (
         <span key={side.key} className={cn(['whitespace-nowrap font-medium', side.className])}>
-          <span className="font-normal opacity-80">{side.label}</span> {side.sign}{' '}
+          <span className="font-normal">{side.label}</span> {side.sign}{' '}
           {formatCurrency(side.value, locale)}
         </span>
       ))}

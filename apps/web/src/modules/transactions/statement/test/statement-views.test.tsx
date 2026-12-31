@@ -84,6 +84,38 @@ describe('StatementTable', () => {
     expect(screen.queryByText('transactions.statement.table.date')).toBeNull();
   });
 
+  it('shows the totals of the group in its header', () => {
+    render(
+      <StatementTable
+        groups={[group([entry()], { totals: { inflow: 1200, outflow: 350.5 } })]}
+        grouping="account"
+        togglingId={null}
+        onToggleSettled={jest.fn()}
+        onOpen={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText('transactions.statement.totals.inflow')).toBeTruthy();
+    expect(screen.getByText('transactions.statement.totals.outflow')).toBeTruthy();
+  });
+
+  it('omits the totals of a group whose entries are all canceled', () => {
+    render(
+      <StatementTable
+        groups={[group([entry({ status: TransactionStatusMap.CANCELED })], { totals: { inflow: 0, outflow: 0 } })]}
+        grouping="account"
+        togglingId={null}
+        onToggleSettled={jest.fn()}
+        onOpen={jest.fn()}
+      />,
+    );
+
+    // O grupo continua listado, com a contagem, mas sem total para somar.
+    expect(screen.getByText('Grupo')).toBeTruthy();
+    expect(screen.queryByText('transactions.statement.totals.inflow')).toBeNull();
+    expect(screen.queryByText('transactions.statement.totals.outflow')).toBeNull();
+  });
+
   it('shows the card name and the classification when present', () => {
     render(
       <StatementTable
@@ -180,6 +212,20 @@ describe('StatementCards', () => {
     expect(screen.getByText('Mercado')).toBeTruthy();
     expect(screen.getByText('Conta corrente')).toBeTruthy();
     expect(screen.getByText('Casa')).toBeTruthy();
+  });
+
+  it('shows the totals of the group in its header', () => {
+    render(
+      <StatementCards
+        groups={[group([entry()], { totals: { inflow: 0, outflow: 350.5 } })]}
+        togglingId={null}
+        onToggleSettled={jest.fn()}
+        onOpen={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText('transactions.statement.totals.outflow')).toBeTruthy();
+    expect(screen.queryByText('transactions.statement.totals.inflow')).toBeNull();
   });
 
   it('opens the entry on click and on Space', () => {
